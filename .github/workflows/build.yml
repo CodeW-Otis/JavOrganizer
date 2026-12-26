@@ -125,9 +125,9 @@ jobs:
       - name: Build the live-scrape harness
         run: dotnet build tools/LiveScrape -c Release --nologo
 
-  macos:
-    name: macOS build + tests
-    runs-on: macos-latest
+  unix:
+    name: Bash build + tests (Ubuntu)
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
@@ -138,19 +138,19 @@ jobs:
             6.0.x
             8.0.x
 
-      # Runs the native bash build end-to-end (publish both lines, write the
-      # per-line .meta sidecars, zip and checksum them), proving the macOS
+      # Runs the bash build end-to-end (publish both lines, write the
+      # per-line .meta sidecars, zip and checksum them), proving the Unix
       # toolchain produces the same release layout as the Windows script.
       - name: Build every line with build.sh
         run: bash scripts/build.sh
 
-      - name: Run the offline suite on macOS
+      - name: Run the offline suite on Ubuntu
         run: dotnet run --project tests/SmokeTest -c Release | tee test-output.txt && ! grep -q "FAIL" test-output.txt
 
   release-build:
     name: Release artifacts (every version line)
     runs-on: windows-latest
-    needs: [build, test, compat, macos]
+    needs: [build, test, compat, unix]
     if: github.ref == 'refs/heads/main'
     steps:
       - uses: actions/checkout@v4
