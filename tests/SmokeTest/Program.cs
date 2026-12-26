@@ -5756,14 +5756,39 @@ try
     var staleRemovedSecond = JavCache.CleanupStaleTempFiles(staleTempRoot, TimeSpan.FromHours(1), staleTempLog);
     Check(staleRemovedSecond == 0, "stale temp cleanup: a second call with nothing stale left removes nothing");
 
-    var lockedTmp = StaleTouch("locked.json.vwx345.tmp", staleOld);
-    int staleRemovedWhileLocked;
-    using (var staleLockStream = new FileStream(lockedTmp, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
-    {
-        staleRemovedWhileLocked = JavCache.CleanupStaleTempFiles(staleTempRoot, TimeSpan.FromHours(1), staleTempLog);
-        Check(staleRemovedWhileLocked == 0 && File.Exists(lockedTmp),
-            "stale temp cleanup: a locked/in-use stale temporary file is skipped without throwing and is not counted");
-    }
+      var lockedTmp = StaleTouch("locked.json.vwx345.tmp", staleOld);
+      int staleRemovedWhileLocked;
+      if (OperatingSystem.IsWindows())
+      {
+          using (var staleLockStream = new FileStream(lockedTmp, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+          {
+              staleRemovedWhileLocked = JavCache.CleanupStaleTempFiles(staleTempRoot, TimeSpan.FromHours(1), staleTempLog);
+              Check(staleRemovedWhileLocked == 0 && File.Exists(lockedTmp),
+                  "stale temp cleanup: a locked/in-use stale temporary file is skipped without throwing and is not counted");
+          }
+      }
+      else
+      {
+          // Unix lets an open file be unlinked; make the directory itself
+          // non-writable so deletion fails the way an inaccessible Windows
+          // file does, proving the failure is swallowed and not counted.
+          var originalMode = File.GetUnixFileMode(staleTempRoot);
+          File.SetUnixFileMode(
+              staleTempRoot,
+              UnixFileMode.UserRead | UnixFileMode.UserExecute
+                  | UnixFileMode.GroupRead | UnixFileMode.GroupExecute
+                  | UnixFileMode.OtherRead | UnixFileMode.OtherExecute);
+          try
+          {
+              staleRemovedWhileLocked = JavCache.CleanupStaleTempFiles(staleTempRoot, TimeSpan.FromHours(1), staleTempLog);
+              Check(staleRemovedWhileLocked == 0 && File.Exists(lockedTmp),
+                  "stale temp cleanup: a locked/in-use stale temporary file is skipped without throwing and is not counted");
+          }
+          finally
+          {
+              File.SetUnixFileMode(staleTempRoot, originalMode);
+          }
+      }
 
     var staleRemovedAfterUnlock = JavCache.CleanupStaleTempFiles(staleTempRoot, TimeSpan.FromHours(1), staleTempLog);
     Check(staleRemovedAfterUnlock == 1 && !File.Exists(lockedTmp),

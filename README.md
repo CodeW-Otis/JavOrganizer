@@ -44,6 +44,21 @@ https://raw.githubusercontent.com/CodeW-Otis/JavOrganizer/main/manifest.json
 
 In Jellyfin: **Dashboard → Plugins → Repositories → ➕**, paste the URL, save, then install **JavOrganizer 1.5.7** from the Catalog. The manifest and release assets are maintained in this repository; see [docs/CHANGELOG.md](docs/CHANGELOG.md) for the 1.5.7 changes.
 
+**Which release zip do I download?** — manual downloads from the [v1.5.7 release](https://github.com/CodeW-Otis/JavOrganizer/releases/tag/v1.5.7):
+
+| Your Jellyfin | File |
+|---|---|
+| 12.4.x | `JavOrganizer-124-v1.5.7.0.zip` |
+| 12.3.x | `JavOrganizer-123-v1.5.7.0.zip` |
+| 12.2.x | `JavOrganizer-122-v1.5.7.0.zip` |
+| 12.1.x | `JavOrganizer-121-v1.5.7.0.zip` |
+| 12.0.x | `JavOrganizer-120-v1.5.7.0.zip` |
+| 10.11.x | `JavOrganizer-1011-v1.5.7.0.zip` |
+| 10.10.x | `JavOrganizer-1010-v1.5.7.0.zip` |
+| 10.9.x | `JavOrganizer-109-v1.5.7.0.zip` |
+| 10.8.x | `JavOrganizer-108-v1.5.7.0.zip` |
+| Anything later | the newest zip (forward-compatible) |
+
 **Option B — Build the 1.5.7 release for both target lines from source:**
 
 | Jellyfin line | Build flag | Target framework | Status |
