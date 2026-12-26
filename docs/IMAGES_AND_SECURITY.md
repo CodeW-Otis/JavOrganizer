@@ -1,0 +1,17 @@
+[← Back to README](../README.md)
+
+## 🖼️ Cover art, backdrops and performer images
+
+**Movie covers and backdrops.** The metadata pass stores remote image URLs (`coverUrl`, preview/backdrop URLs) in the cache and offers them to Jellyfin through the image providers. Jellyfin downloads candidate images through the plugin's guarded `GetImageResponse`; they are not downloaded during metadata scraping itself.
+
+**Image download guard (SSRF protection).** Scraped image URLs are untrusted input:
+
+- Only absolute `http`/`https` URLs without credentials, backslashes, zone IDs or loopback names are accepted. Loopback, private/RFC1918, link-local/cloud-metadata, CGNAT, documentation/benchmark/reserved/multicast, ULA, site-local, unspecified, IPv4-mapped private addresses and NAT64/Teredo/6to4 ranges are rejected before any request.
+- Hostnames are resolved and **every** resolved address must be public; failures/rejections throw `ImageUrlBlockedException` before any socket is opened. The guarded image client re-resolves and re-validates addresses at connect time (DNS-rebinding defense) and connects only to validated public IPs.
+- Redirects are followed manually (maximum 5; 6 requests max) with every hop re-validated before it is requested. Relative redirects are resolved against the current URI; Referer is recomputed per hop; the whole request chain including body buffering shares a 60-second deadline.
+- The guarded image client sets `UseProxy=false` (a proxy would hide the real target from validation) so **deployments that can only reach the internet through a mandatory outbound HTTP proxy cannot download plugin images**; page scraping through the separate client is unaffected. Legacy/public clients are otherwise unchanged.
+- Collections never persist a blocked/invalid remote URL on a collection or Person item. A transient non-blocked download failure may still attach the validated remote URL as a fallback, which Jellyfin later fetches with its own client.
+
+**Collection posters and performer photos.** For performer collections the task downloads the chosen poster (cached performer photo, otherwise a cover from one of their titles) into the collection's metadata folder as `{cacheKey}.jpg` plus a `{cacheKey}.source` sidecar containing the source URL. Existing local images are reused only when the sidecar matches the current URL; changed portrait URLs re-download, while legacy images without a sidecar refresh once and then are tracked. Same-URL server-side byte changes are not detected. A Person gets a copy of the stored image under its own metadata folder (`<person internal metadata>/images/`, or plugin data `person-images/<personId:N>/` if that path is unavailable), so retiring the collection does not break the Person image. If the Person has no stored file, the validated remote URL may be attached when the Person has no image yet.
+
+**Name and photo identity.** Performer identity is derived from per-record `(name, star id, photo)` observations. Exact full-name matches are used first; star-id aliases can resolve variants; a name that appears with different star IDs is treated as conflicted and gets **no** photo. Fragment/spelling fallback is allowed only when identity is unambiguous or proven by the same star ID; two namesake performers with different identities never share a photo. When a match is ambiguous or conflicted, the item/collection falls back to another own-title cover (or no photo) instead of guessing. The person-image provider caches its identity index for up to 5 minutes.

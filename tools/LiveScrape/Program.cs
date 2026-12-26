@@ -193,6 +193,8 @@ static List<(string Key, SiteScraper Scraper)> BuildScrapers(ConsoleLogger logge
         ("javdb", new JavDbScraper(logger)),
         ("missav", new MissAvScraper(logger, lang, "https://missav.ws/")),
         ("missav-mirror", new MissAvScraper(logger, lang, "https://missav.ai/")),
+        ("avdanyuwiki", new AvDanYuScraper(logger)),
+        ("stashdb", new StashDbScraper(logger)),
     };
 
     foreach (var site in JavSiteCatalog.Sites)

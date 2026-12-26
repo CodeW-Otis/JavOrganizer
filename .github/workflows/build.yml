@@ -30,20 +30,11 @@ jobs:
 
       - name: Build Jellyfin ${{ matrix.jf-version }} target
         run: >
-          dotnet build Jellyfin.Plugin.JavOrganizer.csproj
+          dotnet build src/Jellyfin.Plugin.JavOrganizer/Jellyfin.Plugin.JavOrganizer.csproj
           -c Release
           -p:JellyfinVersion=${{ matrix.jf-version }}
           --nologo
           -warnaserror
-
-      - name: Verify zero warnings
-        if: matrix.jf-version == '10.9'
-        run: |
-          output=$(dotnet build Jellyfin.Plugin.JavOrganizer.csproj -c Release -p:JellyfinVersion=10.9 --nologo 2>&1)
-          if echo "$output" | grep -q "warning"; then
-            echo "::error::Build produced warnings"
-            exit 1
-          fi
 
   compat:
     name: Compiles against Jellyfin ${{ matrix.packages }}
@@ -101,11 +92,11 @@ jobs:
       # caught here instead of on a user's server.
       - name: Compile the source against Jellyfin ${{ matrix.packages }}
         run: |
-          dotnet restore Jellyfin.Plugin.JavOrganizer.csproj \
+          dotnet restore src/Jellyfin.Plugin.JavOrganizer/Jellyfin.Plugin.JavOrganizer.csproj \
             -p:JellyfinVersion=${{ matrix.jf-version }} \
             -p:TargetFramework=${{ matrix.tfm }} \
             -p:JellyfinPackages=${{ matrix.packages }}
-          dotnet build Jellyfin.Plugin.JavOrganizer.csproj -c Release --no-restore \
+          dotnet build src/Jellyfin.Plugin.JavOrganizer/Jellyfin.Plugin.JavOrganizer.csproj -c Release --no-restore \
             -p:JellyfinVersion=${{ matrix.jf-version }} \
             -p:TargetFramework=${{ matrix.tfm }} \
             -p:JellyfinPackages=${{ matrix.packages }} \
@@ -123,10 +114,10 @@ jobs:
           dotnet-version: "8.0.x"
 
       - name: Run the offline suite
-        run: dotnet run --project tools/SmokeTest -c Release
-
-      - name: Fail on test failures
-        run: dotnet run --project tools/SmokeTest -c Release | tee test-output.txt && ! grep -q "FAIL" test-output.txt
+        run: |
+          set -o pipefail
+          dotnet run --project tests/SmokeTest -c Release | tee test-output.txt
+          ! grep -q "FAIL" test-output.txt
 
       # The LiveScrape harness links plugin sources the same way SmokeTest
       # does, so a new source file can break it just as silently. It is built
@@ -151,15 +142,15 @@ jobs:
       # per-line .meta sidecars, zip and checksum them), proving the macOS
       # toolchain produces the same release layout as the Windows script.
       - name: Build every line with build.sh
-        run: bash build.sh
+        run: bash scripts/build.sh
 
       - name: Run the offline suite on macOS
-        run: dotnet run --project tools/SmokeTest -c Release | tee test-output.txt && ! grep -q "FAIL" test-output.txt
+        run: dotnet run --project tests/SmokeTest -c Release | tee test-output.txt && ! grep -q "FAIL" test-output.txt
 
   release-build:
     name: Release artifacts (every version line)
     runs-on: windows-latest
-    needs: [build, test, macos]
+    needs: [build, test, compat, macos]
     if: github.ref == 'refs/heads/main'
     steps:
       - uses: actions/checkout@v4
@@ -175,13 +166,14 @@ jobs:
 
       - name: Build every line
         shell: pwsh
-        run: .\build.ps1
+        run: .\scripts\build.ps1
 
       - name: Upload dist artifacts
         uses: actions/upload-artifact@v4
         with:
           name: JavOrganizer-v${{ github.sha }}
           path: |
+            manifest.json
             dist/*.zip
             dist/*.md5
             dist/*.sha256

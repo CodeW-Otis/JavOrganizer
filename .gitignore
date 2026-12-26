@@ -2,6 +2,8 @@
 bin/
 obj/
 dist/
+TestResults/
+*.trx
 
 # Release archives and their checksums (published as GitHub release assets)
 *.zip

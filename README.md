@@ -1,320 +1,95 @@
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/CodeW-Otis/JavOrganizer/main/Logo.png" alt="JavOrganizer Logo" width="200">
+<img src="docs/assets/logo.png" alt="JavOrganizer logo" width="180" />
 
 # JavOrganizer
 
-**🎬 JAV metadata plugin for Jellyfin. Scrapes up to 19 sites concurrently with built-in rate limiting and retries.**
+**Multi-site JAV metadata, artwork and performer-collection plugin for Jellyfin.**
 
+[![Release](https://img.shields.io/badge/release-1.5.7-2496ed?style=for-the-badge&logo=dotnet&logoColor=white)](#release-notice)
+[![Jellyfin](https://img.shields.io/badge/Jellyfin-10.8%2B-00a4dc?style=for-the-badge&logo=jellyfin&logoColor=white)](docs/DEVELOPMENT.md)
+[![.NET](https://img.shields.io/badge/.NET-6%20%7C%208-512bd4?style=for-the-badge&logo=dotnet&logoColor=white)](docs/DEVELOPMENT.md)
+[![Offline checks](https://img.shields.io/badge/offline%20checks-1%2C091%20passing-2ea44f?style=for-the-badge)](#verified)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)](LICENSE)
+[![Upstream](https://img.shields.io/badge/upstream-CodeW--Otis%2FJavOrganizer-181717?style=for-the-badge&logo=github)](https://github.com/CodeW-Otis/JavOrganizer)
+
+[**Quick start**](#quick-start) · [**Why JavOrganizer**](#why) · [**How it works**](#how-it-works) · [**22 sources**](#sources) · [**Collections**](#collections) · [**Settings**](#settings)
 <br>
-
-[![Build](https://github.com/CodeW-Otis/JavOrganizer/actions/workflows/build.yml/badge.svg)](https://github.com/CodeW-Otis/JavOrganizer/actions/workflows/build.yml)
-[![Release](https://img.shields.io/badge/Release-v1.5.6-blue.svg)](https://github.com/CodeW-Otis/JavOrganizer/releases)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Jellyfin 10.8 and later](https://img.shields.io/badge/Jellyfin-10.8%2B-00a4dc.svg)](#build-matrix--pick-the-build-matching-your-server)
-[![.NET 6 | 8](https://img.shields.io/badge/.NET-6%20%7C%208-512bd4.svg)](#build-matrix--pick-the-build-matching-your-server)
-[![Stars](https://img.shields.io/github/stars/CodeW-Otis/JavOrganizer.svg?style=social)](https://github.com/CodeW-Otis/JavOrganizer/stargazers)
-
-<br>
-
-### ⚡ Quick install — copy this into Jellyfin:
-
-```
-https://raw.githubusercontent.com/CodeW-Otis/JavOrganizer/main/manifest.json
-```
-
-> 📋 **Click the copy button** (top-right of the box above) then paste into **Dashboard → Plugins → Repositories → ➕**
-
-**[→ Full install guide below](#-installation)** · [Quick Start (5 min)](QUICKSTART.md) · [The 19 sites](#the-19-sites) · [Configuration](#configuration) · [Troubleshooting](#troubleshooting)
-
-**⭐ If you find this plugin helpful, please star the repo!**
+[**Security**](#security) · [**Verified**](#verified) · [**Troubleshooting**](#quick-troubleshooting) · [**Documentation**](#documentation) · [**Project layout**](#project-layout) · [**Changelog**](#changelog) · [**Support**](#support)
 
 </div>
 
 ---
 
-### ✨ Features
-
-<table>
-  <tr>
-    <td align="center" width="33%">🌐 <strong>Multiple Sources</strong><br>Scrapes sites concurrently and merges the results</td>
-    <td align="center" width="33%">🛡️ <strong>Anti-Ban Measures</strong><br>Browser fingerprinting, jitter, and backoffs</td>
-    <td align="center" width="33%">🌍 <strong>English First</strong><br>Prioritizes Latin-script titles over Japanese variants</td>
-  </tr>
-  <tr>
-    <td align="center">🖼️ <strong>Covers & Backdrops</strong><br>Downloads cover art and scene backdrops directly from CDNs</td>
-    <td align="center">👥 <strong>Cast & Crew</strong><br>Separates actors/actresses and builds collections</td>
-    <td align="center">☁️ <strong>Cloudflare Support</strong><br>Optionally manages FlareSolverr to handle challenges</td>
-  </tr>
-  <tr>
-    <td align="center">⏰ <strong>Scanning Options</strong><br>Supports startup, scheduled, and on-demand scans</td>
-    <td align="center">💾 <strong>Local Cache</strong><br>Caches metadata with a 30-day TTL to save requests</td>
-    <td align="center">🔧 <strong>Jellyfin 10.8 and later</strong><br>Two builds cover every version</td>
-  </tr>
-</table>
-
-JavOrganizer identifies Japanese adult video files by looking for the product code in the file name (e.g., `SSIS-406.mp4`). It can scrape up to 19 websites at the same time for each code, including JavLibrary, JavDB, JavBus, MissAV, OneJAV, and FANZA. It then merges the data from these sites into Jellyfin.
-
-| What you get | How it works |
-|---|---|
-| 📝 **English titles** | The plugin prioritizes Latin-script text when merging data, so you get English titles when available. |
-| 👥 **Cast members** | Separates actresses and actors using data from sites like JavDB and MissAV, preferring romaji names. |
-| 🖼️ **Cover art & backdrops** | Downloads images directly using appropriate Referer headers so CDNs don't block the request. |
-| 🏷️ **Metadata** | Fills in studios, genres, release dates, and runtimes from whichever site has the info. |
-| 📚 **Collections** | Automatically groups videos by actress/actor, and generates "Most Viewed" or "Most Liked" lists. |
-
-To handle sites protected by Cloudflare, you can run [FlareSolverr](https://github.com/FlareSolverr/FlareSolverr). The plugin can manage the FlareSolverr process for you, starting and stopping it along with your Jellyfin server.
-
-It supports Jellyfin 10.8 and every later version with just two builds: one for 10.8, and one that covers 10.9 onward including releases that have not been published yet. See [Build matrix](#build-matrix--pick-the-build-matching-your-server).
-
-> [!NOTE]
-> **Tested on a live server:** We test these features on a real Jellyfin 12.1.0 instance (Windows, 1200+ items, using FlareSolverr). This covers loading, auto-scanning, API usage, multi-site merging, and scheduled tasks. See [Verified on a live server](#verified-on-a-live-server) for details.
-
----
-
-## 📖 Contents
-
-<details>
-<summary><strong>Click to expand full table of contents</strong></summary>
-
-1. [Fixing missing metadata issues](#fixing-missing-metadata-issues)
-2. [How it works](#how-it-works)
-3. [The 19 sites](#the-19-sites)
-4. [Rate limiting and scraping behavior](#rate-limiting-and-scraping-behavior)
-5. [Scanning: automatic and manual](#scanning-automatic-and-manual)
-6. [Filename conventions](#filename-conventions)
-7. [🚀 Installation](#-installation)
-8. [☁️ Setting up FlareSolverr](#️-setting-up-flaresolverr)
-9. [📂 Library setup](#-library-setup)
-10. [Configuration](#configuration)
-11. [☁️ FlareSolverr lifecycle (auto start/stop)](#️-flaresolverr-lifecycle-auto-startstop)
-12. [🖼️ Cover art and backdrops](#️-cover-art-and-backdrops)
-13. [How metadata is cached](#how-metadata-is-cached)
-14. [Collections](#collections)
-15. [Automatic cache cleanup](#automatic-cache-cleanup)
-16. [Building from source and running tests](#building-from-source-and-running-tests)
-17. [Project layout](#project-layout)
-18. [Troubleshooting](#troubleshooting)
-19. [Compatibility notes](#compatibility-notes)
-20. [Verified on a live server](#verified-on-a-live-server)
-21. [Changelog](#changelog)
-
-</details>
-
----
-
-## 🔍 Fixing missing metadata issues
-
-If you're upgrading or noticing that some videos only show a filename or a Japanese title, you might have run into issues from older versions. Here's what we fixed recently:
-
-1. **Scans now run regularly.** The auto-scan used to run just once at startup. If a file was added later or a scrape failed, it wouldn't retry until you restarted Jellyfin. Now, a scheduled task runs every 6 hours.
-2. **Partial data gets repaired.** We now re-scrape items if they got stuck with just a title and no cover art. Thin cache records are automatically re-fetched (throttled to every 6 hours).
-3. **Better code extraction.** We look at the item name too, not just the file path.
-4. **No more bogus IDs.** We fixed a bug where CSS version strings (like `?v=9.3`) were accidentally treated as provider IDs on JavBus.
-5. **Ignoring error pages.** CDN error pages (like "403 ERROR") are now ignored instead of being parsed as actual video titles.
-6. **Prioritizing English titles.** We tweaked the logic so FlareSolverr doesn't throw away successful JavLibrary pages (which have English titles) due to false-positive Cloudflare detection.
+<a id="release-notice"></a>
 
 > [!IMPORTANT]
-> **Upgrading from 1.2.0?** Head to the plugin settings and click **Deep Re-scrape Everything**. This will safely re-scrape your library through all available sites and fill in any missing data.
+> **JavOrganizer 1.5.7 release.** This repository now ships **1.5.7**, built on JavOrganizer **1.5.6** with reliability, security and UX improvements. Historic `v1.5.6` and earlier upstream releases remain available for reference.
+>
+> The 1.5.7 release assets are published on this repository's **1.5.7** GitHub release and described by [manifest.json](manifest.json). Build from source with `scripts/build.ps1` or `scripts/build.sh` if you prefer — see [Quick start](#quick-start) and [Development](docs/DEVELOPMENT.md).
 
-## ⚙️ How it works
+<a id="quick-start"></a>
 
-```
-filename ──► JavCodeParser.ExtractCode ──► "ABP-123"
-                                               │
-                    ┌──────────────────────────┴─────────────────────────┐
-                    ▼                                                      ▼
-              1. Local Cache (recent? use it, done)                 Thin record
-                                               │ missing                older than 6h?
-                                               ▼                             │ re-scrape
-              2. Negative cache (recent miss? skip)                          ▼
-                                               │ miss
-                                               ▼
-        Requests up to MaxSitesPerScrape sites concurrently.
-        Skips unreachable sites and tries the next one:
-                                               │
-             ┌────────────┬────────────┬──────┴─────┬──────────────┐
-             ▼            ▼            ▼            ▼              ▼
-        JavLibrary     JavDB        JavBus    MissAV family   14 catalog sites
-        (baseline)   (genders)   (fast, direct) (genders)   (OneJAV, FANZA ×2,
-                                               JavLand, 123AV, SEXTB, SupJav,
-                                               JavGG, JavSeen, JavMix, JavQuick,
-                                               JavTube, jav.guru, MGStage)
-             │            │            │            │              │
-             └────────────┴─────┬──────┴────────────┴──────────────┘
-                                ▼
-                    merge ──► JavVideo (prioritizes richer data)
-                                │
-              Cache.Write (30-day TTL) ──► Jellyfin item:
-                Title, Overview, Year, PremiereDate, Runtime,
-                Studio, Genres, Cast, Cover and Backdrops
-```
+## ⚡ Quick start
 
-## 🌐 The 19 sites
+Two install routes: the **Jellyfin catalog** is fastest (it installs **1.5.7**), or build and deploy the **1.5.7 release** from source. Target lines and build commands are listed below.
 
-When scanning a video, the plugin queries multiple enabled sites concurrently. The **Max Sites Scraped at Once** setting limits how many requests happen at once. If a site is down or blocks the request, it skips it and tries the next one on the list.
+> **Mandatory companion — FlareSolverr:** install and connect **FlareSolverr** before your first real scan. It is a separate program (not bundled) and is **required** for JavLibrary (the always-on baseline) and the Cloudflare-protected sources JavDB, OneJAV and MissAV. Without it those sources are skipped and metadata/collections will be incomplete. Full install and configuration steps are in the collapsible guide below.
 
-| # | Site | Priority | What it provides | Default |
-|---|---|---|---|---|
-| 1 | JavLibrary | 10 | Good baseline for titles, genres, and previews | always on |
-| 2 | JavDB | 20 | Cast and tags | on |
-| 3 | JavBus | 30 | Fast pages, rarely blocks | on |
-| 4 | MissAV | 40 | Labeled cast | on |
-| 5 | MissAV mirror | 41 | Backup domain | on |
-| 6 | OneJAV | 50 | Covers, dates, cast | on |
-| 7 | FANZA (digital) | 60 | Rich catalog data | on |
-| 8 | FANZA DVD | 61 | Separate DVD catalog | on |
-| 9 | JavLand | 70 | Direct pages | on |
-| 10 | 123AV | 75 | Cast metadata | on |
-| 11 | SEXTB | 80 | Streaming pages | on |
-| 12-17 | WordPress sites | 90 | SupJav, JavGG, JavSeen, JavMix, JavQuick, JavTube | on |
-| 18 | jav.guru | 85 | Gender-labeled cast (Actress/Actor) and English titles | on |
-| 19 | MGStage | 150 | Amateur labels | on |
+**Option A — Install from the Jellyfin catalog** (fastest; installs **JavOrganizer 1.5.7**):
 
-You can toggle each site on or off in the plugin settings.
-
-**Suggested setups:**
-
-- **Standard (default):** Leave all sites on with a cap of 8–10. The load is distributed nicely.
-- **Lightweight:** Turn on only JavLibrary, JavBus, and OneJAV. Set the cap to 3, with a 1000ms delay.
-- **Handling bans:** If you notice a site is blocking your IP, just toggle it off and let the others fill the gaps.
-
-## 🛡️ Rate limiting and scraping behavior
-
-To avoid hammering sites and getting banned, the plugin uses a few strategies:
-
-1. **Browser profiles:** It rotates through different User-Agent strings and related headers (Chrome, Edge, Firefox, Safari) so traffic looks a bit more normal.
-2. **Jittered pacing:** Requests to the same site are paced out with a random delay (60–140% of your configured delay setting).
-3. **Exponential backoff:** If a site returns a 429 or 503 error, the plugin backs off before retrying.
-4. **Cooldowns:** If a site sends a clear ban or block page, the plugin skips that site for 6 hours. If a site is totally unreachable, it skips it for 30–60 minutes.
-5. **FlareSolverr reuse:** If FlareSolverr solves a Cloudflare check, the plugin reuses that session's cookie and User-Agent for subsequent requests to speed things up.
-
-## 🔄 Scanning: automatic and manual
-
-**Automatic:**
-
-- **On startup:** Runs a pass over items missing metadata a few seconds after Jellyfin boots.
-- **Scheduled task:** A task named *Scan JavOrganizer Library* runs every 6 hours to catch newly added files or retry failures.
-- **Standard library scans:** When Jellyfin does its normal scanning, JavOrganizer acts as a metadata provider.
-
-**Manual (in plugin settings):**
-
-- **Scan Library Now** — Does a quick pass over items that are missing data or only have a title.
-- **Deep Re-scrape Everything** — Forces a full scrape for every video, clearing the old cache as it goes. Good for major updates.
-- **Cancel Scan** — Stops any currently running scan.
-
-## 📁 Filename conventions
-
-The parser expects standard product codes like **2-6 letters, an optional hyphen, and 2-5 digits**.
-
-| File name | Extracted code |
-|---|---|
-| `[ABC-123] Some Title.mp4` | `ABC-123` |
-| `abp982.mp4` | `ABP-982` |
-| `SSIS-406.mp4` | `SSIS-406` |
-| `IPX-1234_uncensored.mp4` | `IPX-1234` |
-| `Movie.FHD1080.ABP-123.mp4` | `ABP-123` (skips noise words) |
-
-It intentionally ignores FC2 titles, and skips common noise words (FHD, UHD, HEVC, MP4, BLURAY, CD, EP). Zero-padded numbers are normalized (e.g., `abp-00123` becomes `ABP-123`).
-
-## 🚀 Installation
-
-### Method 1 — Jellyfin Catalog (recommended)
-
-**Copy this manifest URL:**
-
-```
+```text
 https://raw.githubusercontent.com/CodeW-Otis/JavOrganizer/main/manifest.json
 ```
 
-1. In Jellyfin, go to **Dashboard → Plugins → Repositories**.
-2. Click **➕**, paste the URL, and click **Save**.
-3. Go to **Catalog**, find **JavOrganizer**, and install the version that matches your Jellyfin server.
-4. **Restart Jellyfin**.
+In Jellyfin: **Dashboard → Plugins → Repositories → ➕**, paste the URL, save, then install **JavOrganizer 1.5.7** from the Catalog. The manifest and release assets are maintained in this repository; see [docs/CHANGELOG.md](docs/CHANGELOG.md) for the 1.5.7 changes.
 
-> [!TIP]
-> **Not sure which version you have?** Check the bottom of the dashboard sidebar. Pick the plugin build that matches your server version.
+**Option B — Build the 1.5.7 release for both target lines from source:**
 
-### Method 2 — Manual download
+| Jellyfin line | Build flag | Target framework | Status |
+|---|---|---|---|
+| 10.8.x | `-p:JellyfinVersion=10.8` | `net6.0` | Compile-verified |
+| 10.9+ including 12.x | `-p:JellyfinVersion=10.9` | `net8.0` | Compile-verified; live-verified on Jellyfin **12.4.0** (Windows) |
 
-Download the zip for your Jellyfin version from the [Releases page](https://github.com/CodeW-Otis/JavOrganizer/releases/latest).
+`scripts/build.ps1` and `scripts/build.sh` publish both lines plus nine per-Jellyfin-line `1.5.7` zip bundles (`.md5` / `.sha256` checksums included) under `dist/`. The 1.5.7 assets are published on the repository's `1.5.7` GitHub release and `manifest.json` source URLs point at them. Concrete build/deploy commands are in the collapsible section below; release steps are in [Release checklist](docs/DEVELOPMENT.md#release-checklist) and platform notes in [Development](docs/DEVELOPMENT.md).
 
-1. Extract the contents into your Jellyfin plugins folder:
-   - **Windows**: `C:\ProgramData\Jellyfin\Server\plugins\JavOrganizer\` by default. If the server was started with a custom `--datadir` (for example `%LocalAppData%\Jellyfin`), use `<that datadir>\plugins\JavOrganizer\`.
-   - **macOS**: `~/.local/share/jellyfin/plugins/JavOrganizer/` (or the server's configured data directory)
-   - **Linux**: `/var/lib/jellyfin/plugins/JavOrganizer/` (or the server's configured data directory)
-   - **Docker**: Mount into `/config/plugins/JavOrganizer/`
-2. Ensure the folder contains the DLLs and `.json` files.
-3. Restart Jellyfin.
+<details>
+<summary><strong>Other ways to install &amp; supported Jellyfin builds</strong></summary>
 
-### Build matrix — pick the build matching your server
+**Build and deploy this local checkout from source:**
 
-Only two builds exist; every release ships one zip per Jellyfin version line,
-each carrying that line's `targetAbi`. A server accepts a plugin whose
-`targetAbi` is not newer than itself, so the newest build is offered to every
-line from 10.9 up — including releases that have not come out yet.
+Run these commands from the repository root:
 
-| Your Jellyfin | Zip to download | Build inside |
-|---|---|---|
-| 10.8.x | `JavOrganizer-108-v<version>.zip` | net6.0 |
-| 10.9.x | `JavOrganizer-109-v<version>.zip` | net8.0 |
-| 10.10.x | `JavOrganizer-1010-v<version>.zip` | net8.0 |
-| 10.11.x | `JavOrganizer-1011-v<version>.zip` | net8.0 |
-| 12.0.x | `JavOrganizer-120-v<version>.zip` | net8.0 |
-| 12.1.x | `JavOrganizer-121-v<version>.zip` | net8.0 |
-| 12.2.x | `JavOrganizer-122-v<version>.zip` | net8.0 |
-| 12.3.x | `JavOrganizer-123-v<version>.zip` | net8.0 |
-| 12.4.x | `JavOrganizer-124-v<version>.zip` | net8.0 |
-| Anything later | the newest zip | net8.0 (forward-compatible) |
+```powershell
+# Build the Jellyfin 10.9+ (net8.0) plugin
+dotnet build src/Jellyfin.Plugin.JavOrganizer/Jellyfin.Plugin.JavOrganizer.csproj -c Release -p:JellyfinVersion=10.9 --nologo -warnaserror
 
-> ☁️ **Next up: [Setting up FlareSolverr](#️-setting-up-flaresolverr)**. It's optional but highly recommended to access sites behind Cloudflare.
+# Run the offline verification suite (no Jellyfin or network required; ~30-36 s)
+dotnet run --project tests/SmokeTest -c Release -p:TargetFramework=net8.0
+```
 
----
+Deploy the plugin into Jellyfin:
 
-## 💻 Platform support
+1. Stop Jellyfin.
+2. Copy the required files from `src/Jellyfin.Plugin.JavOrganizer/bin/Release/net8.0/` (use `net6.0` when building with `-p:JellyfinVersion=10.8`) into your plugins folder:
+   - `Jellyfin.Plugin.JavOrganizer.dll` — plugin
+   - `HtmlAgilityPack.dll` — required dependency
+   - `Jellyfin.Plugin.JavOrganizer.pdb` — optional debugging symbols
+3. Start Jellyfin and confirm **JavOrganizer 1.5.7** is listed as **Active** under **Dashboard → Plugins**.
+4. Open **Dashboard → Plugins → JavOrganizer**, choose your sources, and run **Scan Library Now** (startup auto-scan and the 6-hour scheduled scan also run automatically).
 
-| Platform | Role | Support |
-|---|---|---|
-| **Windows** | Jellyfin server | Full, incl. managed FlareSolverr + kill-on-close Job Object |
-| **macOS** | Jellyfin server | Full, incl. managed FlareSolverr (software process-tree kill) |
-| **Linux** | Jellyfin server | Full, incl. managed FlareSolverr (software process-tree kill); Docker also supported |
-| **iOS / iPadOS** | Jellyfin client | The settings page is plain web UI and runs in the Jellyfin app's web view / Safari (WebKit). The server itself does not run on iOS. |
-| **Android** | Jellyfin client | The same web settings UI in the Jellyfin app / Chrome. |
+**Windows paths:** standard installer uses `C:\ProgramData\Jellyfin\Server\plugins\JavOrganizer\`; custom `--datadir` installs use `<datadir>\plugins\JavOrganizer\` (for example `%LOCALAPPDATA%\jellyfin\plugins\JavOrganizer\`). Linux/macOS equivalents and the full walkthrough are in [docs/QUICKSTART.md](docs/QUICKSTART.md).
 
-The plugin ships two builds (net6.0 for Jellyfin 10.8, net8.0 for 10.9+); both are
-platform-neutral and run anywhere the matching Jellyfin server runs. The settings
-page uses only native HTML controls and `-webkit-`-prefixed glass effects, so it
-renders on Blink (Chrome/Edge), WebKit (Safari/iOS) and Gecko (Firefox) alike, in
-light and dark.
+> **What you get:** 22 metadata sources, merged cast/studio/genre/date/runtime metadata, SSRF-guarded artwork downloads, identity-safe performer photos, and flat `Actress - …` / `Actor - …` / `Genre - …` / `Studio - …` / `Year - …` Jellyfin collections — with honest bounded retries, negative caching and an offline 1,100-check regression suite.
 
-## ☁️ Setting up FlareSolverr
+</details>
 
-> **Note:** FlareSolverr is a separate program and is **not** bundled with the plugin. It is optional, but several sources — JavLibrary, JavDB, OneJAV and MissAV — sit behind Cloudflare. Without a solver those sites are skipped, so covers, cast and English titles can be incomplete.
+<details>
+<summary><strong>☁️ FlareSolverr install &amp; setup (mandatory)</strong></summary>
 
-### What it is
+**FlareSolverr is mandatory for a complete JavOrganizer setup.** It is a separate program (not bundled with the plugin). JavLibrary is the always-on baseline, and JavDB, OneJAV and MissAV sit behind Cloudflare; without a configured solver those sites are skipped and metadata/collections will be incomplete. Install and configure it before your first real scan.
 
-FlareSolverr runs a headless browser, solves the Cloudflare challenge once, and returns the clearance cookie. The plugin reuses that cookie for later requests. You can either run FlareSolverr yourself (Docker, NAS, another machine) and point the plugin at it, or let the plugin start and stop a local executable alongside Jellyfin.
-
-### Step 1 — Get FlareSolverr
-
-**Windows (standalone):**
-
-1. Download `flaresolverr_windows_x64.zip` from the [FlareSolverr releases page](https://github.com/FlareSolverr/FlareSolverr/releases).
-2. Extract it somewhere permanent (e.g. `C:\Users\<you>\AppData\Local\FlareSolverr\`).
-3. **Don't start it.** The plugin can manage it (Step 2).
-
-**Linux (standalone):**
-
-1. Download `flaresolverr_linux_x64.tar.gz` from the same releases page.
-2. Extract it (e.g. `tar -xzf flaresolverr_linux_x64.tar.gz -C ~/flaresolverr`).
-3. Make it executable: `chmod +x ~/flaresolverr/flaresolverr`.
-4. **Don't start it.** The plugin can manage it (Step 2).
-
-**macOS:**
-
-FlareSolverr publishes no native macOS build. Use **Docker** (recommended), or build it from source, `chmod +x` the resulting binary, and let the plugin manage that binary.
-
-**Docker (any OS):**
+**Option A — Docker (any OS, external instance):**
 
 ```bash
 docker run -d \
@@ -325,683 +100,289 @@ docker run -d \
   ghcr.io/flaresolverr/flaresolverr:latest
 ```
 
-> [!TIP]
-> If Jellyfin itself runs in a container, `localhost` inside that container is not your host. Publish port 8191 and use the host's LAN IP (or `host.docker.internal` on Docker Desktop) as the plugin's **FlareSolverr URL**.
+> If Jellyfin itself runs in a container, `localhost` inside that container is not your host. Use the host's LAN IP (or `host.docker.internal` on Docker Desktop) as the plugin's **FlareSolverr URL**.
 
-### Step 2 — Configure the plugin
+**Option B — managed local binary (plugin starts/stops its own child):**
 
-Open **Dashboard → Plugins → JavOrganizer** and use the **FlareSolverr** section:
+- **Windows:** download `flaresolverr_windows_x64.zip` from [FlareSolverr releases](https://github.com/FlareSolverr/FlareSolverr/releases), extract to a permanent folder (e.g. `%LOCALAPPDATA%\FlareSolverr\`). Don't start it — let the plugin manage it.
+- **Linux:** download `flaresolverr_linux_x64.tar.gz`, extract (`tar -xzf flaresolverr_linux_x64.tar.gz -C ~/flaresolverr`), then `chmod +x ~/flaresolverr/flaresolverr`.
+- **macOS:** no native FlareSolverr build — use Docker (recommended) or build from source and point the plugin at that binary.
 
-| Field | What to enter |
+**Configure in Dashboard → Plugins → JavOrganizer → FlareSolverr:**
+
+| Mode | What to enter |
 |---|---|
-| **FlareSolverr URL** | `http://localhost:8191` or `http://localhost:8191/v1` — both are accepted; the plugin normalizes the value to exactly one `/v1`. Use the host IP when FlareSolverr runs on another machine or in Docker. **Leave empty and set only the executable path** to use the plugin-managed local instance on port 8191. |
-| **FlareSolverr Executable Path** | Optional, any OS. Full path to the binary the plugin should start and stop with the server — `…\flaresolverr.exe` on Windows, `…/flaresolverr` on Linux/macOS (execute bit required). Leave empty when using Docker or a remote instance. An empty URL plus a valid path implies `http://localhost:8191/v1`. |
+| **External instance** (Docker/NAS/another host) | **FlareSolverr URL** only: `http://host:8191` or `http://host:8191/v1` (normalized to one `/v1`). Never started/stopped/killed by the plugin. |
+| **Managed local process** | **Executable path** to the binary itself (`…\flaresolverr.exe` or `…/flaresolverr`; execute bit required on Linux/macOS); URL optional. The plugin records its own child (PID/start time/path), health-polls in the background, and stops only that verified child on shutdown (Windows Job Object on close). It never kills processes by name. |
 
-**Choose one mode:**
+Save, then click **Test FlareSolverr Connection** — the health badge should be green. FlareSolverr needs Chrome/Chromium available in its environment.
 
-- **Managed local process** — set the executable path (URL optional). The plugin starts it with Jellyfin, waits up to about 60 seconds for `/health` to answer, and kills the whole process tree on shutdown. On Windows the child is additionally bound to a kill-on-close Job Object, so it also dies when Jellyfin is force-killed or crashes.
-- **External instance** — set only the URL (Docker, NAS, another host). The plugin probes `/health` at startup and logs whether it answered; it never starts or stops that instance.
+Full setup, health behavior and troubleshooting: [docs/FLARESOLVERR.md](docs/FLARESOLVERR.md).
 
-Save the page. The **FlareSolverr** panel shows a live health badge (green = healthy) and a **Test FlareSolverr Connection** button. The test works for both modes. A `404`/`405` on `/health` only means that FlareSolverr build has no health route — the solver itself still works.
+</details>
 
-### Step 3 — Verify
-
-Click **Test FlareSolverr Connection** and confirm the success message. During a scan, the plugin log shows lines such as:
-
-```text
-"JavLibrary": FlareSolverr fetched '…' and granted direct access
-```
-
-**Troubleshooting**
-
-| Symptom | Fix |
-|---|---|
-| Health badge red, `connection refused` | Wrong host/port, container not running, or Docker networking — use the host IP / `host.docker.internal`, not `localhost`, from inside a Jellyfin container. |
-| Managed process exits immediately | The path must point at the binary itself, not the folder. On Linux/macOS run `chmod +x` and start it once manually to see the error; FlareSolverr needs a Chrome/Chromium installation. |
-| Health test returns `404` | Old FlareSolverr build without `/health`. The API still works; the badge may report it as reachable rather than healthy. |
-| Sites still blocked | The challenge could not be solved (IP reputation, rate limiting). Check FlareSolverr's own log; retry later or lower parallel scrapes. |
-| FlareSolverr missing after a crash | Restart Jellyfin: on Windows the Job Object kills leftovers; on Linux/macOS the hosted service reaps orphans before launching a new instance. |
-
-## 📂 Library setup
-
-1. Create a library in Jellyfin with the content type set to **Movies**.
-2. In **Library settings → Metadata**, make **JavOrganizer** the top and only enabled downloader.
-3. For **Images**, let JavOrganizer handle the Primary and Backdrop images.
-4. Scan the library.
-
-## ⚙️ Configuration
-
-Available in **Dashboard → Plugins → JavOrganizer**. The page is split into **Scan · Sites · Engine · Cache · Collections · FlareSolverr**; every setting below applies immediately after **Save**.
-
-| Setting | What it does |
-|---|---|
-| **Auto-scan on startup** | Scrape items that still lack JavOrganizer metadata when the server starts (default on). |
-| **Language** | Preferred language for metadata (`en`, `ja`, `zh`, `tw`). English is preferred when a release has one. |
-| **Sites** | One switch per source: JavLibrary, JavDB, JavBus, MissAV + mirror, OneJAV, FANZA digital + DVD, JavLand, 123AV, SEXTB, SupJav, JavGG, JavSeen, JavMix, JavQuick, JavTube, jav.guru and MGStage. Disabled sites are never contacted. |
-| **Max Sites Scraped at Once** | How many enabled sites are queried concurrently for one code (1–20, default 8). Lower it if sites push back. |
-| **Parallel Scrapes** | How many videos are processed at the same time (1–32, default 4; stored values are clamped). |
-| **Delay Between Requests** | Pause between page fetches to the same site, in milliseconds (default 500). |
-| **Successful-scrape cache** | How long a successful scrape stays fresh before a normal scan re-fetches it, in hours (default 720 = 30 days; `0` disables expiry). |
-| **Not-found cache** | How long a failed lookup is remembered, in hours (default 168 = 7 days; `0` disables). |
-| **Build collections** | Create the performer, Most Viewed / Most Liked, All Videos and Newest Releases collections. |
-| **Studio / Genre / Year collections** | Optional extra groupings built by the collections task when their switch is on. |
-| **All Videos / Newest Releases collections** | Build the two library-wide cards, All Videos (JavOrganizer) and Newest Releases (JavOrganizer) (default on). |
-| **Female performer collections** | Build the Female Actresses (JavOrganizer) card and one collection per actress (default on). |
-| **Male performer collections** | Build the Male Actors (JavOrganizer) card and one collection per male actor (default on). |
-| **Min Videos per Collection** | A performer/studio/genre needs at least this many titles before a collection is created (default 2). |
-| **FlareSolverr URL** | Base URL of the solver, with or without `/v1`. See [Setting up FlareSolverr](#️-setting-up-flaresolverr). |
-| **FlareSolverr Executable Path** | Optional managed binary the plugin starts/stops with the server. Leave empty for Docker/remote. |
-
-The same page also hosts **Scan Library Now**, **Deep Re-scrape Everything** and **Cancel**, plus a live progress bar, the site-status board and the FlareSolverr test. The main-menu **JavOrganizer** entry opens this same page.
-
-## ☁️ FlareSolverr lifecycle (auto start/stop)
-
-> [!IMPORTANT]
-> If you want the plugin to manage FlareSolverr for you (Windows, macOS or Linux), set the **Executable Path** (the URL then defaults to the local instance on port 8191). If you're running it in Docker or remotely, just provide the URL.
-
-When configured this way, the plugin handles starting and stopping the process on every platform, and will even clean up leftover `chromedriver` instances if Jellyfin crashes.
-
-On Windows, the plugin additionally puts its FlareSolverr child into a **kill-on-close Job Object**, so FlareSolverr (and everything it spawned) is terminated by the operating system the moment Jellyfin exits — even when the server is force-killed (`taskkill /F`, End Task, a closed console window) or crashes, where no plugin shutdown callback runs at all. On macOS and Linux the same guarantee is provided in software: the hosted service kills the whole process tree on graceful shutdown and reaps orphans on the next start. FlareSolverr therefore lives and dies with your Jellyfin server on every platform.
-
-## 🛡️ Anti-ban, anti-detect and adaptive pacing
-
-The scraping engine behaves like a fast, careful human — and proves it in the UI.
-
-### Anti-detect (browser realism)
-
-- **One coherent browser per session**: each site scraper pins a single internally-consistent profile — user agent, matching `sec-ch-ua` client hints, platform, `Accept-Language` weighting, realistic header order — for its whole lifetime, exactly like one person using one browser. A Cloudflare clearance re-pins the exact solving browser (Cloudflare validates the pairing).
-- **Realistic Referers**: search pages refer from the site root; detail pages refer from the search that led to them. A root Referer on every request is a bot tell.
-- **Staggered fan-out**: when many sites are scraped for one code, each request leaves after a short randomized offset — never a perfectly synchronized burst.
-
-### Anti-ban (polite pressure)
-
-- **Per-site pacing with human jitter**: most gaps are short, roughly one in eight is a longer "reading" pause — the request stream never looks machine-regular, at any speed.
-- **Exponential backoff with Retry-After**: 429/503 responses are retried after the site's own hint (capped at 8 s) plus jitter — far cheaper than a browser solve.
-- **Ban cooling-off**: an explicit ban page stops all requests to that site for 6 hours.
-- **Unreachable circuit breaker**: three consecutive transport failures skip a site for 30–60 minutes, so scans never waste time on a dead endpoint.
-- **Adaptive engine-wide pacing**: every pushback (429, 503, ban) raises a global pressure signal that stretches request spacing everywhere, up to 4×; pressure decays automatically (90-second half-life) and successes bleed it off, so the engine returns to full speed on its own. Scans pause briefly between items only while pressure is high.
-
-### Watch it live
-
-- The plugin settings page shows the current **pacing multiplier** while a scan runs (`pacing 2.5× (easing off)`) and relaxes back to `1×` when sites are happy.
-- The **Site status** panel on the settings page lists every site as `active`, `banned — cooling off` or `unreachable — retrying later`, refreshing every 10 seconds.
-
-## 🖼️ Cover art and backdrops
-
-Images are downloaded during the plugin's metadata pass and cached locally. Jellyfin then requests them via the plugin, which uses appropriate Referer headers to ensure the CDNs actually serve the images.
-
-If you ever need to refresh just the images for an item, use the *Replace all metadata* option in Jellyfin.
-
-## 💾 How metadata is cached
-
-Data is saved as JSON in `{data}/plugins/Jellyfin.Plugin.JavOrganizer/cache/`. By default, successful scrapes are kept for 30 days, and failed lookups are cached for 7 days.
-
-If you delete the cache folder or run a Deep Re-scrape, it will force fresh network requests.
-
-## 📚 Collections
-
-The plugin provides a scheduled task (**Update JavOrganizer Collections**,
-runs daily, also runnable on demand) that builds:
-
-### 🎭 Gender browse cards (nested: card → performer → videos)
-
-| Collection | What it holds |
-|---|---|
-| **Female Actresses (JavOrganizer)** | One card per actress — ordered by **total views** across their titles — and each card opens that performer's whole filmography |
-| **Male Actors (JavOrganizer)** | The same for male actors |
-| **Studios (JavOrganizer)** | The same shape for studios, built when **Studio collections** is on: card → studio → that studio's videos |
-
-Each wall has its own switch: **Female performer collections** and **Male
-performer collections** in the plugin settings turn the two cards — and the
-per-performer collections nested under them — on or off independently.
-**All Videos / Newest Releases collections** and the studio, genre and year
-groupings have their own switches too, and switching a group off removes the
-collections it used to build.
-
-Open either card in the library and you see the **performer cards**
-(actress/actor collections, each with the performer's photo as its
-poster, most-viewed first). Open one performer card and you see exactly
-that performer's videos, newest release first. It's a one-click "browse
-everyone" entry point per gender:
-
-```
-Female Actresses (JavOrganizer)
-├── Actress: <most-viewed actress>     ← her poster is her photo
-│   └── her videos, newest first
-├── Actress: <next actress>
-│   └── …
-Male Actors (JavOrganizer)
-├── Actor: <most-viewed male actor>
-│   └── his videos, newest first
-└── …
-```
-
-### 👤 Per-person collections
-
-- **"Actress: Name"** / **"Actor: Name"** — one collection per performer
-  (when they appear in at least *Min videos per person collection*, default 2),
-  ordered by release date, with the performer's photo as the poster.
-  Performer photos are collected from the sites' cast portraits
-  (JavBus star photos and similar) during scrapes and served through the
-  plugin's person image provider, so both the performer card in the
-  library and the collection poster show a real face.
-- **If no site published a portrait for a performer**, the card falls back
-  to the cover of one of their own titles rather than staying blank — so a
-  performer with videos always has an image.
-- **Spellings of one name are merged** when the sites' own star ids tie them
-  together, so "Yua Mikami" and "Yua Mikami（三上悠亜）" become one card.
-  Names that merely share a romanization but have different star ids stay
-  separate — the ids are what tell "Aoi（葵）" and "Aoi（あおい）" apart.
-- Photos are matched to the right performer through the star id shared with
-  their credit link, the performer's name inside the portrait file name, or
-  the image's label. Records scraped before this matching existed still
-  yield their photos, so no re-scrape is needed after upgrading.
-
-### 🏆 Rankings and groups
-
-- **Most Viewed (JavOrganizer)** — top 100 by play count across all users.
-- **Most Liked (JavOrganizer)** — top 100 by likes/favorites across all users.
-- **All Videos (JavOrganizer)** — the entire scraped library, newest release first.
-- **Newest Releases (JavOrganizer)** — the 100 most recently released.
-- Optional: per studio ("Studio: …"), per genre ("Genre: …"), per release
-  year ("Year: …") — toggle in the plugin settings.
-- **All Videos / Newest Releases** is switched separately from the performer
-  walls, so you can keep the two library-wide cards without the per-person
-  ones, or the other way round.
-
-**Sorting inside Jellyfin:** every collection carries a defined order
-(newest release first / most-viewed first), and Jellyfin's own sort options
-(**Sort by: Release Date / Play Count / Community Rating / Name** and the
-**Favorites** filter) are available on every collection and library view —
-per-person collections, gender cards, Most Viewed and Most Liked give you
-release-date, total-view and total-like browsing out of the box.
-
-
-### 🔀 Where the sort options live (exact UI paths)
-
-| Page | How to sort |
-|---|---|
-| **Home** | Home is a landing page (libraries + Latest). Open a library or collection to sort its contents. |
-| **Movies library** | Open the library → **⋮ menu (top right) → Sort by**: Name, Community Rating, Critic Rating, Date Added, Date Played, Parental Rating, **Play Count (total views)**, **Release Date**, Runtime. Works with the ↑/↓ toggle for direction. |
-| **Collections view** | Same **⋮ → Sort by** menu. Type in the search box to jump to a card (e.g. "Female"). |
-| **Inside any collection / gender card** | The same native sort menu, plus the plugin's built-in ordering: gender cards list performers by total views, and each performer card holds that performer's titles newest-first. |
-| **"Total likes"** | Jellyfin has no server-side aggregate-likes sort, so the plugin provides it as content instead: the **Most Liked (JavOrganizer)** collection is your library ranked by likes/favorites across all users, and per-user favorites sort via **Filters → Favorites** anywhere. |
-## 🧹 Automatic cache cleanup
-
-A scheduled task runs daily (default 04:00) to delete expired cache files and clean up orphaned records for files that are no longer in your library.
-
-## 🔨 Building from source and running tests
-
-You'll need the .NET SDK matching your target version (6.0 for the 10.8 line, 8.0 for 10.9+). Use the included script for your platform:
-
-**Windows (PowerShell):**
-
-```powershell
-.\build.ps1                        # Build all versions
-.\build.ps1 -JellyfinVersion 10.9  # Build the 10.9-and-later build
-```
-
-**macOS / Linux (bash):**
-
-```bash
-./build.sh                         # Build all versions
-./build.sh 10.9                    # Build the 10.9-and-later build
-```
-
-Both scripts produce the same `dist/` layout: a publish folder per build and one release zip per Jellyfin version line, each with its `.meta` sidecar, a `.md5` checksum and a `.sha256` checksum. The **MD5** is the value that goes into the catalog manifest's `checksum` field — Jellyfin verifies downloaded packages with MD5, so a SHA-256 there makes every catalog install fail. The bash script needs `zip` plus `md5sum`/`sha256sum` (Linux) or `md5`/`shasum` (macOS).
-
-To run the offline test suite (any platform):
-
-```bash
-dotnet run --project tools/SmokeTest -c Release
-```
-
-## 🗂️ Project layout
-
-The source code is organized logically. Key files include:
-
-- `Plugin.cs`: Entry point.
-- `JavCodeParser.cs`: Handles product code extraction.
-- `SiteScraper.cs`: Base class for scraping logic, rate limiting, and FlareSolverr integration.
-- `JavMetadataProvider.cs`: The core Jellyfin integration.
-
-## ❓ Troubleshooting
-
-**Where are the manual scan buttons?**
-- **Dashboard → Plugins → JavOrganizer** — Scan Library Now, Deep Re-scrape
-  Everything and Cancel live at the top of the settings page, with a live
-  progress bar. The main-menu entry opens this same page.
-
-**Plugin doesn't show up in Jellyfin.**
-Make sure you downloaded the right zip for your Jellyfin version. The `.meta` sidecar file and `HtmlAgilityPack.dll` must be present.
-
-**Videos only show the title.**
-Try running **Scan Library Now** or **Deep Re-scrape Everything**. Check your logs for Cloudflare errors—you might need to set up FlareSolverr.
-
-**Lots of Forbidden/Cloudflare logs.**
-Configure FlareSolverr in the settings so the plugin can get past the checks.
-
-**JavBus looks empty or shows "Age Verification" in a browser.**
-That is JavBus's age gate, not a dead site. A browser that has not answered it
-gets the verification page instead of the database; the plugin sends the age
-cookie (`dv=1`) and reads the real pages directly, so JavBus keeps working. If
-the debug log reports `age/driver gate`, the gate answered despite the cookie —
-the address is being throttled, not the site retired. Lookalike domains such as
-`javbus.sbs` are a different website (a streaming CMS with no per-code pages),
-so the plugin deliberately does not scrape them.
-
-**FlareSolverr crashes immediately.**
-You might have an orphaned `chromedriver.exe` process. Kill it in Task Manager, clear out `%AppData%\undetected_chromedriver\`, and try again.
-
-**Wrong language for titles.**
-The plugin tries to grab English titles if available. If it can't find one across the enabled sites, it will fall back to Japanese. Make sure JavLibrary is enabled and FlareSolverr is working. Any Japanese-titled items are also picked up and re-scraped automatically by the scheduled scans until an English variant is found.
-
-**Movies show a title and cover but no performers, so no actress collections appear.**
-An actress collection needs the performers in each movie's metadata first. The plugin groups the cast each site credits — MissAV labels it per gender, in the page's own language — and a cached record that came back without any cast is re-scraped automatically by the scheduled scans, twice per code, so a title no site credits does not get re-fetched forever. If collections are still empty, check that a cast-carrying source (MissAV or JavDB) is enabled, then run the collections task from the settings page. Actress and male-actor cards are separate, and male performers are never mixed into the actress wall.
-
-## 🔗 Compatibility notes
-
-- Two builds cover every supported Jellyfin: one for 10.8, one for 10.9 and
-  every later version. Pick the zip whose line matches your server (see the
-  [build matrix](#build-matrix--pick-the-build-matching-your-server)).
-- Jellyfin 10.8 has some minor API differences which are handled via compiler flags in the source.
-- Everything that changed after 10.9 is resolved at runtime (`JavApiCompat`),
-  so the 10.9 build keeps working on new Jellyfin releases without a rebuild.
-
-## ✅ Verified on a live server
-
-Every release is exercised on a real Jellyfin server, not just compiled.
-
-**1.5.5 on Jellyfin 12.1.0 (Windows, FlareSolverr managed by the plugin):**
-
-- The plugin loads as `JavOrganizer 1.5.5.0`; the managed FlareSolverr child starts with the server and reports healthy.
-- The settings page is served by the web client (`/web/configurationpage?name=JavOrganizer`, HTTP 200).
-- Config, scan-state, site-state and FlareSolverr-health endpoints answer for an administrator; anonymous requests are rejected with `401` because every `/JavOrganizer/*` route now carries `RequiresElevation`.
-- A startup scan found 74 videos, queued the 29 that still need JavOrganizer metadata, and ran with 10 parallel workers and up to 8 sites per code; the log shows the sites being fetched through FlareSolverr.
-- The offline suite passes **408/408** checks, and the source compiles with **0 warnings / 0 errors** against the Jellyfin 12.3.0 and 12.4.0 assemblies.
-
-Earlier verification: the 1.4.0 collection rebuild ran end-to-end on a Jellyfin
-12.0.0 server with 1,204 scraped videos — 191 actress cards and 7 actor cards
-nested under the two browse cards, 198/198 performer collections carrying a
-poster, and all three levels (card → performer → videos) browsing correctly.
-
-## 📋 Changelog
-
-### 1.5.6
-
-**Localized cast, castless-record repair, and collections that survive Jellyfin 12.**
-
-**Localized metadata.** MissAV labels cast — and maker, label, genre and release
-date — in the page's own language, so a `zh`/`tw` library used to come back with a
-title and cover but no performers. The parser now matches the localized labels
-(女優 / 男優 and friends) and keeps every credited performer, not just the first.
-
-**Castless records heal themselves.** A cached scrape that came back with a title
-and cover but no cast counted as complete, so the scan never revisited it and the
-actress groups stayed empty. Those records are re-scraped automatically — up to
-twice per code, and a retry only counts when a site actually answered — so an
-existing library fixes itself on a normal scan, without a manual re-scrape.
-
-**Collections on Jellyfin 12.** The collections task wrote each member's parent
-back to the repository, which makes Jellyfin 12 delete the member box set, so a
-performer card could log "9 performers linked" and still open empty. That write is
-gone, retired collections are deleted durably (folder included, so they no longer
-come back after a restart), and retirement matches by id as well as by name.
-
-**New collection options.** All Videos / Newest Releases, actress collections and
-male-actor collections each have their own switch next to the existing studio,
-genre and year ones, and switching a group off removes what it used to build.
-Studio collections are grouped by a **Studios (JavOrganizer)** card with the same
-card → studio → videos shape as the performer walls. Performer spellings that share
-a site star id are merged onto one card ("Yua Mikami" and "Yua Mikami（三上悠亜）"),
-while different star ids are never merged on name similarity alone.
-
-**Faster collections.** One cache pass builds the gender, alias and photo indexes
-(three full passes before), so the task finishes in about a second on a 74-title
-library.
-
-### 1.5.5
-
-**A redesigned settings page, a batch of correctness fixes, and Jellyfin
-12.3 / 12.4 support.**
-
-**The settings page, rebuilt.** The page is now a clean, sectioned console:
-a sticky section nav (Scan · Sites · Engine · Cache · Collections ·
-FlareSolverr) with scroll-spy, custom toggle switches, a live site-status
-board mirrored into a header pill, a slim animated progress bar with a
-"now scraping" ticker, and a sticky save bar that flags unsaved changes.
-Every control is a native element styled with page-scoped CSS that adapts
-to dark and light themes — no `emby-*` web component is required, so the
-page keeps working on future web clients that drop those components. All
-fields, endpoints and polling behavior are unchanged.
-
-**Correctness fixes.**
-- The scan endpoints now require an **administrator** session
-  (`RequiresElevation`), like Jellyfin's own scheduled-task endpoints —
-  previously any signed-in user could start a deep re-scrape or cancel a
-  running pass.
-- A video that a user both **favorited and liked** now scores 3 + 2 = 5 in
-  the Most Liked ranking; the like used to overwrite the favorite.
-- The "site was reached" flag is now **per scrape call** instead of per
-  scraper instance, so one code's successful fetch can no longer vouch for
-  a concurrent code's failed one and get its miss cached as "not found".
-- Parallel scrapes are clamped to 1–32, and the All Videos collection diff
-  is now set-based instead of quadratic in the library size.
-- English-title retries are no longer wasted while JavLibrary is banned. A
-  Japanese-titled item is re-scraped up to three times to find an English
-  release, but an attempt now only counts when JavLibrary — the primary
-  English-title source — actually answered. Re-scrapes during a temporary
-  ban keep the budget intact, so a ban can no longer lock in a Japanese
-  title that an English release does exist for.
-- **A rescan now fixes a Japanese title immediately.** The provider used to
-  serve a fresh Japanese-titled cache record for up to six hours even when
-  the scan had just queued that item, so every rescan was a no-op and the
-  Japanese title stayed. The bounded three-attempt retry counter is now the
-  only limiter: a queued item is re-scraped on that pass, and only a title
-  with no English release anywhere is accepted after the third attempt.
-- **Placeholder image URLs no longer fail the image refresh.** Lazy-loaded
-  pages can expose a `data:` pixel (or `javascript:` stub) where the real
-  cover belongs. Jellyfin cannot download those, and one such URL aborted
-  the whole image pass for that item with *The 'data' scheme is not
-  supported*. Scrapers now reject non-HTTP(S) image URLs, and the metadata,
-  person-image and collection paths ignore any such URL already in the cache.
-
-**Jellyfin 12.3 and 12.4** join the supported range. The same two builds
-still cover everything; the source was compiled against each server
-version's own assemblies (now through 12.4.0) and the CI compile matrix
-runs every one of them on each push.
-
-### 1.5.4
-
-**The settings page is reachable again, and Jellyfin 12.2 is supported.**
-
-**What was wrong.** The plugin registered two configuration pages: the
-settings page and a separate Scan page. The Jellyfin 12.x web client picks
-the page that is enabled in the main menu when a plugin has more than one —
-so *Plugins → JavOrganizer → Settings* opened the **Scan** page, and the
-settings (FlareSolverr URL, language, parallel scrapes, per-site switches,
-collection options) were never shown at all. The page itself was fine; it
-simply was not the page the client linked to.
-
-**The fix.** The scan controls now live on the settings page and the plugin
-registers that one page only. The main-menu entry and the Settings button
-open the same page on every Jellyfin version, old and new.
-
-**Jellyfin 12.2** (released October 2026) joins the supported range. The
-same two builds as before still cover everything:
-
-- **10.8** — its own build, on net6.0.
-- **10.9 and every later version** — one net8.0 build that covers 10.9,
-  10.10, 10.11, 12.0, 12.1, 12.2 **and any future release**.
-
-Every member the shipped assembly binds to was compared against each
-server version's own `MediaBrowser.Controller` / `MediaBrowser.Model`
-assemblies — 72 bindings, all present with identical signatures on 10.9.11,
-10.10.7, 10.11.11, 12.0.0, 12.1.0 and 12.2.0. A compile job now runs
-against every one of those versions on each push, so a new Jellyfin release
-is caught in CI instead of on a user's server.
-
-### 1.5.3
-
-**Universal version support — two builds instead of six, and no rebuild for
-new Jellyfin releases.**
-
-Until now every Jellyfin line needed its own build: 10.8, 10.9, 10.10,
-10.11, 12.0 and 12.1 each produced a separate archive, and a new Jellyfin
-release meant adding a target before anyone on it could install anything.
-
-Now there are two builds:
-
-- **10.8** — its own build, on net6.0.
-- **10.9 and every later version** — one net8.0 build that covers 10.9, 10.10,
-  10.11, 12.0, 12.1, 12.2 **and any future release**, with no rebuild needed.
-
-**Why two and not one.** Jellyfin 10.9 moved `IPluginServiceRegistrator` from
-`MediaBrowser.Common.Plugins` to `MediaBrowser.Controller.Plugins` and added
-the host parameter to `RegisterServices`. A plugin has to implement whichever
-interface the running server exposes, and that choice is made at compile time,
-so 10.8 cannot share a build with anything later. Everything else that changed
-afterwards is resolved at runtime instead:
-
-- `TaskTriggerInfo.Type` — a string through 10.10, the
-  `TaskTriggerInfoType` enum from 10.11.
-- `IUserManager.Users` — a property through 10.10, replaced by `GetUsers()`.
-- `ILibraryManager.GetItemList` and `GetPeople` — returned `List<T>` through
-  10.11 and `IReadOnlyList<T>` from 12.0. A return-type change compiles fine
-  against the old assemblies but throws `MissingMethodException` at runtime.
-- `MetadataResult.People` — same collection-type change.
-- `PersonKind` — the enum itself moved namespaces again in 12.1, so it is
-  never named directly.
-
-All of these go through `JavApiCompat`, which reads or writes the member
-through reflection and accepts whichever shape the running server has. A
-net8.0 assembly also loads on the net9.0 and net10.0 runtimes later Jellyfin
-versions use, which is what lets one build span them.
-
-**Verified on a live Jellyfin 12.1.0 server running the 10.9 build**: the
-plugin loads and registers, FlareSolverr starts alongside the server, both
-scheduled tasks arm, the startup auto-scan runs, and a metadata scrape
-completes with no `MissingMethodException`. Both builds compile with zero
-warnings and the offline suite passes.
-
-### 1.5.2
-
-Two changes, both driven by testing against the live library.
-
-- **The normal scan no longer re-fetches metadata that has already been
-  scraped.** An item whose cached scrape is still within its cache TTL is
-  now skipped outright. Before this, an item that came back sparse — a site
-  answered with a title and a cast but no genres, studio or overview, which
-  is what the item kept showing — was re-queued on **every** scan, because
-  it already had a provider id and therefore matched no other heal
-  condition. On a library where the sites simply have no genres for a code,
-  that meant re-scraping already-fetched metadata on every pass, forever.
-  Queued now: never-scraped items, title-only items, sparse items *only
-  once their cached scrape has aged out*, and Japanese-titled items (when
-  the plugin language is English, bounded by the provider's retry counter).
-  Left alone: everything whose cached scrape is still valid. The deep
-  pass remains the explicit escape hatch that ignores all of this.
-
-- **Removed a dead asset**: `docs/logo_optimized.png` was tracked but
-  referenced nowhere.
-
-Verified on a live Jellyfin 12.0.0 server mid-way through a large heal
-pass: the scan skips completed work and only touches what is genuinely
-unscraped. Offline suite: **251 checks**, all five Jellyfin targets build
-with zero warnings.
-
-### 1.5.1
-
-Two automation defects found by testing every background path end-to-end.
-
-- **The collections task re-downloaded every poster on every run.** A guard
-  that skipped the download when a collection already carried the right image
-  was lost in the 1.4.0 rewrite, so each daily pass re-fetched all ~198
-  performer portraits from the remote CDNs. Measured on a live server: a run
-  took **over five minutes** instead of seconds, for bytes already on disk.
-  The download is now skipped when the item already holds the image that
-  source would produce (matched by the stored file name, or by the remote URL
-  when only a URL could be attached). Repeat runs measured at **5.1 seconds**,
-  with all 197 posters intact.
-
-- **A title with no English release was re-scraped forever.** When the
-  configured language is English, a cached record whose title is still
-  Japanese is retried so an English variant can replace it — but nothing
-  bounded that retry, and a *substantive* record was excluded from the
-  6-hour grace gate. Any title with no English release anywhere (for example
-  `SDMF-010`) therefore triggered a full multi-site scrape on every scan,
-  indefinitely, for no possible gain. The retry is now capped at **3
-  attempts**, and the count is carried across the cache rewrite — without
-  that, the counter reset each time and the bound would never have held.
-
-Verified on a live Jellyfin 12.0.0 server: startup auto-scan fires on every
-boot; FlareSolverr starts as a child of Jellyfin and reports healthy; all
-three scheduled tasks carry the expected triggers (6-hourly scan, daily
-cache clean at 04:00, daily collections at 04:30); all three manual buttons
-work and the concurrency guard refuses a second scan while one runs; and
-cache cleanup removed exactly one expired record, one expired not-found
-marker and one orphan, with no over-deletion.
-
-### 1.5.0
-
-This release came out of an exhaustive end-to-end test of every function
-against the live sites. Six real defects were found and fixed, and
-**jav.guru** joined the site list.
-
-- **New site: jav.guru** — labels its cast by gender (*Actress:* /
-  *Actor:*) and serves English titles, so it both fills gaps and refines the
-  gender split the performer collections rely on. Verified live: it supplies
-  the male actor for titles where JavBus alone has none.
-- **Zero-padded codes now match everywhere.** Sites disagree about padding:
-  the canonical code is zero-free (`ADN-29`) while permalinks and search
-  indexes use the padded spelling (`adn-029`). Three separate places compared
-  them literally, so a correct page was downloaded and then thrown away.
-  Result-link matching, the search keyword, and page-code verification all
-  accept every spelling now.
-- **Ban detection no longer fires on innocent text.** The ban pattern matched
-  the bare phrases `access denied` and `too many requests`, which sites embed
-  in JavaScript localisation tables. jav.guru ships `"Too many requests.
-  Please slow down."` for its comment widget, so it was marked banned and
-  skipped for six hours on *every* scrape. The pattern now requires an
-  explicit statement that this address was blocked, and a regression test
-  pins both directions (8 real ban phrasings accepted, 5 innocent strings
-  rejected).
-- **OneJAV and javquick returned nothing at all.** Both had result-link
-  selectors that could not match their real markup: OneJAV serves
-  `<div class="card">` tiles with no `<article>` element anywhere, and
-  javquick wraps results in an `<article>` whose anchor is a bare child
-  rather than nested in an `<h2>`. Each matched zero links and reported
-  "no match" for every code while still looking healthy.
-- **A bare product code no longer beats a real title.** OneJAV publishes no
-  descriptive title — its `og:title` is the literal string `OneJAV` and its
-  only heading is the code — so `MIAB492` could win the merge over a real
-  English title from JavDB. Titles that are only the code now lose to any
-  real title, and a page whose only title is the site's own name is rejected.
-- **Bracketed codes with edition suffixes.** Sites head pages with
-  `[ADN-029-MR] Title`; the name builder added the code again, producing
-  `ADN-029 [ADN-029-MR] Title`. A leading bracket that denotes the code —
-  including a suffixed edition — is now stripped, while a *different*
-  video's code in brackets (`[ADN-0299]`) is left alone.
-- **Test suite grown from 117 to 212 checks**, adding ban-detection
-  boundaries, result-link extraction for the markup shapes that broke, code
-  normalisation edge cases (null, empty, malformed, 15-digit padding), the
-  bracket/edition cases, and zero-padding agreement.
-- **New live-network harness** (`tools/LiveScrape`) that scrapes real sites
-  and reports per-site reachability and parsed fields. It reads the server's
-  own FlareSolverr setting, so it reproduces what the plugin actually does
-  rather than reporting every Cloudflare site as blocked.
-
-Verified on a live Jellyfin 12.0.0 server: 18 of 19 sites reachable and 9
-returning data for a sample code, with the collections (191 actress cards,
-7 actor cards, 198/198 performer posters) and all three nesting levels
-intact after the changes.
-
-### 1.4.0
-
-- **Actor and actress cards now actually show their photos.** The cover fix
-  in full:
-  - Portraits are collected from *every* image a detail page embeds, not
-    just `<img title="…">` — lazy-loaded `data-src`, `srcset`, CSS
-    backgrounds, and portraits linked from the star block are all
-    harvested.
-  - Each image is matched to the right performer through the star id shared
-    with their credit link (`star/uly` ↔ `actress/uly_a.jpg`), the
-    performer's own name inside the portrait file name, or the image's
-    label.
-  - Records scraped *before* this feature existed now yield photos too: the
-    match is replayed at read time, so no re-scrape is needed.
-  - The person image provider caches its index (5-minute window) instead of
-    re-reading the whole scrape cache on every request — a library-wide
-    image refresh is no longer hundreds of full cache scans.
-  - **No card is ever blank**: a performer with no published portrait falls
-    back to a cover from one of their own titles.
-- **Nested collections rebuilt as a real Jellyfin hierarchy.**
-  *Female Actresses (JavOrganizer)* and *Male Actors (JavOrganizer)* hold
-  **one card per performer** — not loose videos — and each performer card
-  opens that performer's videos, newest first. The old flat build had left
-  907 and 744 stray videos inside the two cards; those are removed
-  automatically on the next run, along with performer collections that no
-  longer meet the minimum. (Technically: membership is written as linked
-  children, because the collection manager's add path only accepts movies
-  and silently flattened the nesting.)
-- **UI polish.** Site names are escaped before rendering; the FlareSolverr
-  check no longer fires on page load (it is what the button is for);
-  polling timers are torn down when leaving a page so navigating back and
-  forth can no longer stack intervals; and every button restores itself
-  with a toast when a request fails, instead of leaving the page stuck
-  behind a loading overlay or a button permanently disabled.
-- **Repository hygiene.** Release archives and checksums are no longer
-  committed (they are build output), and the tree carries no absolute
-  paths from a developer machine.
-
-### 1.3.2
-
-- **Performer photos** — actor and actress cards (and their collections)
-  now show real photos. Portraits are collected from the sites' cast
-  images during scrapes, cached with each record, and served through a
-  new **person image provider**, so both the performer card in the library
-  and the collection poster carry a face.
-- **Nested gender collections** — *Female Actresses (JavOrganizer)* and
-  *Male Actors (JavOrganizer)* now contain each performer's own
-  collection as a card: gender card → performer cards (poster = the
-  performer's photo, ordered by total views) → that performer's videos
-  (newest first).
-- **Adaptive human-like pacing engine** — request spacing stretches
-  politely (up to 4×) when sites push back with 429/503/bans and relaxes
-  back to full speed automatically; a live pacing indicator is shown in
-  the plugin settings.
-- **Anti-detect upgrades** — one coherent browser profile per site
-  session (UA + client hints + platform), realistic per-page Referers,
-  staggered parallel fan-out, Retry-After-honoring backoff.
-- **Site status panel + FlareSolverr test** — the settings page shows
-  every site's live state (active / banned cooling off / unreachable) and
-  a button that verifies the FlareSolverr connection.
-- **Cross-platform FlareSolverr** — URL handling unified for Windows,
-  Linux, macOS and Docker; health checks work everywhere, and on Windows
-  a kill-on-close job object keeps the managed FlareSolverr tied to the
-  server even on force-kill.
-
-### 1.3.1
-
-- **Main-menu "Scan" page** — the manual scan buttons (Scan / Deep
-  Re-scrape / Cancel with live progress bar, elapsed time and ETA) are now
-  one click from anywhere in Jellyfin, not only inside the plugin settings.
-- **Gender browse cards** — two new collections, *Female Actresses
-  (JavOrganizer)* and *Male Actors (JavOrganizer)*, each chaining every
-  performer of that gender: performers ordered by **total views**, each
-  performer's titles by **release date**. One "browse everyone" entry
-  point per gender.
-- **Japanese-title self-healing** — items whose scraped title came back
-  Japanese-heavy are automatically re-scraped by the normal scan (and by
-  the 6-hourly scheduled pass) until an English variant replaces them.
-
-### 1.3.0
-
-- Added multi-site concurrent scraping.
-- Improved title selection (prioritizes English/Latin text).
-- Better Cloudflare handling and FlareSolverr management.
-- Fixed CDN image download issues.
-- Added scheduled scanning tasks and deep re-scrape options.
-- Included 82 offline tests.
-
-### 1.2.0
-
-- Added UI configuration page.
-- Hot-reload of settings.
-- Jellyfin 10.8–12.0 support.
+<p align="center">
+  <img src="docs/assets/readme-tour.gif" alt="Frame-by-frame JavOrganizer tour: builds succeed with 0 warnings and 0 errors, 1,100 offline checks pass, 22 sources merge metadata, and flat owned collections are organized." width="720" />
+</p>
 
 ---
 
+<a id="why"></a>
+
+## ✨ Why JavOrganizer
+
+JavOrganizer identifies Japanese adult videos by a product code in the file name or item name (e.g. `SSIS-406.mp4` or `[IPX-177] Title.mp4`), queries multiple enabled sources, merges the metadata, and maintains a clean, owned collection structure in Jellyfin.
+
+| Capability | What it does |
+|---|---|
+| 🌐 **22 scraping sources** | JavLibrary, JavDB, JavBus, MissAV (+ mirror), OneJAV, FANZA digital/DVD, JavLand, 123AV, SEXTB, six WordPress catalog sites, jav.guru, MGStage, JavTrailers, AvDanYuWiki and optional StashDB — each toggleable, with priority-based slot filling. |
+| 🧬 **Merged metadata** | Prefers English/Latin-script titles, separates actresses and male actors using gender-aware sites, and fills studio, genre, release date, runtime and label gaps from whichever enabled source has the data. |
+| 🖼️ **Guarded artwork** | Covers and backdrops are offered to Jellyfin from public CDNs through an SSRF-guarded image client: DNS/connect validation, every redirect re-validated (max 5), one 60-second deadline, and no persistence of blocked URLs. |
+| 👤 **Identity-safe performer photos** | Per-record `(name, star ID, photo)` observations prevent namesake performers with different identities from sharing a photo. Conflicted or ambiguous names fall back to cover/no photo instead of guessing. |
+| 📚 **Flat, owned collections** | `Actress - {name}`, `Actor - {name}`, `Genre - {name}`, `Studio - {name}`, `Year - {year}` plus Most Viewed, Most Liked, All Videos and Newest Releases. Only JavOrganizer-owned BoxSets are updated or retired. |
+| 💾 **Honest cache & retries** | 30-day successful cache, 7-day negative cache (`0` truly disables it), bounded thin/language/cast retries, atomic writes, shared-delete readers, per-code locks and daily cleanup including stale crash-leftover temp files. |
+| 🔄 **Reliable scanning** | Startup auto-scan (~30 s delay), 6-hour scheduled scan that awaits the pass with real progress and cancellation, manual Scan / Deep Re-scrape / Cancel, per-code dedupe and deep purge once per code. |
+| ☁️ **FlareSolverr ownership &amp; required setup** | **Mandatory** for the baseline/Cloudflare-protected sources. External mode only health-probes; managed mode starts **its own child**, records PID/start time/path, health-polls in the background, and stops only that verified child (Windows Job Object on close). Never kills by process name. |
+| 🧪 **Deterministic verification** | Offline suite of **1,100 checks** (0 failed) including golden fixtures for JavDB, JavLibrary and JavTrailers; builds with `-warnaserror` on Jellyfin 10.8 and 10.9+ targets; live-verified on Jellyfin 12.4.0. |
+
+---
+
+<a id="how-it-works"></a>
+
+## 🧭 How it works
+
+```text
+Jellyfin video / item name
+        │
+        ▼
+JavCodeParser.ExtractCode ──► product code (e.g. ABP-123)
+        │
+        ▼
+JavMetadataProvider
+   ├─ fresh successful cache? ──► serve it (TTL default 720 h / 30 days; 0 = no expiry)
+   ├─ bounded retry gates? ─────► thin (max 3 after 6 h grace) · language (max 3, JavLibrary reached) · cast (max 2)
+   ├─ fresh negative marker? ───► skip without contacting sites (default 7 days; 0 disables negative caching)
+   ├─ JavScraperFactory ────────► enabled sources by priority, capped by "Sites per video"
+   │      └─ 22 scrapers: JavLibrary · JavDB · JavBus · MissAV family · catalog sites · StashDB
+   └─ merge + atomic cache write (per-code lock, unique temp + replace)
+        │
+        ├─► JavMetadataProvider  → Title / Overview / Date / Runtime / Studio / Genres / Cast
+        ├─► JavImageProvider      → cover/backdrop URLs fetched via guarded GetImageResponse
+        └─► JavPersonImageProvider → identity-safe cached performer photos
+
+JavCollectionsTask (daily or Scheduled Tasks)
+   ├─ flat prefixed BoxSets with ownership markers (JavOrganizer=collections-v1 + category)
+   ├─ per-performer photos or own-title cover fallback; person-owned image copies
+   └─ retires owned legacy walls / colon names / Series-Tag collections; never deletes unowned collections
+```
+
+Deep dive: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
+
+---
+
+<a id="sources"></a>
+
+## 🌐 The 22 sources
+
+Sources are queried in ascending priority order; **Sites per video** (default 8) caps how many are asked per code. **JavLibrary** is always the baseline (no toggle); every other source has a switch. StashDB requires an API key.
+
+| Group | Sources |
+|---|---|
+| **Primary / hand-written** | JavLibrary (10) · JavDB (20) · JavBus (30) · MissAV (40) · MissAV mirror (41) |
+| **Catalog** | OneJAV (50) · FANZA digital (60) · FANZA DVD (61) · JavLand (70) · 123AV (75) · SEXTB (80) · jav.guru (85) · SupJav / JavGG / JavSeen / JavMix / JavQuick / JavTube (90) · MGStage (150) |
+| **Specialist** | StashDB (45, API key) · JavTrailers (50) · AvDanYuWiki (65) |
+
+Full field/priority table and rate-limiting behavior: [docs/SOURCES.md](docs/SOURCES.md).
+
+---
+
+<a id="collections"></a>
+
+## 📚 Collections at a glance
+
+All collections are **flat, prefixed BoxSets** in Jellyfin's **Collections** library — no nested gender/studio walls or cards. They are rebuilt by **Update JavOrganizer Collections** (daily at ~04:30 local; run manually from **Dashboard → Scheduled Tasks** — there is no collections button on the settings page).
+
+| Collection | Holds |
+|---|---|
+| `Actress - {name}` / `Actor - {name}` | Videos crediting that performer (min titles default 2). Poster: safe identity-matched photo, else an own-title cover. |
+| `Genre - {name}` / `Studio - {name}` / `Year - {year}` | Grouped videos (optional — default **off**). No dedicated poster is generated for grouped collections. |
+| `Most Viewed (JavOrganizer)` / `Most Liked (JavOrganizer)` | Top 100 by plays / likes across Jellyfin users. |
+| `All Videos (JavOrganizer)` / `Newest Releases (JavOrganizer)` | All scraped videos / the 100 newest release dates. |
+
+The task inserts links newest-first for performer collections and selects system collections by score/recency, but does **not** set `BoxSet.DisplayOrder`: Jellyfin's own sort (default release date ascending) applies inside collections. Use Jellyfin's **Sort by** controls for display order.
+
+**Series and Tag collections are retired features.** The settings page offers no toggles for them; old config values `BuildSeriesCollections`/`BuildTagCollections` still load but are ignored and read `false`. Owned legacy `Series - …`/`Tag - …` collections are retired on rebuild; unowned look-alikes — including older unmarked plugin-era Tag collections — are kept and warned about, so remove unwanted ones manually.
+
+Ownership, adoption rules, photo identity behavior and upgrade notes: [docs/COLLECTIONS.md](docs/COLLECTIONS.md).
+
+---
+
+<a id="settings"></a>
+
+## ⚙️ Essential settings
+
+Open **Dashboard → Plugins → JavOrganizer**. Full reference: [docs/CONFIGURATION.md](docs/CONFIGURATION.md).
+
+| Setting | Default | Notes |
+|---|---|---|
+| Auto-scan on server start | On | Waits ~30 s after boot; delay is cancelled on shutdown |
+| Language | `en` | `en` / `ja` / `zh` / `tw`; English prefers Latin-script titles |
+| Sites | On | JavLibrary always on (no toggle); StashDB also needs endpoint + API key |
+| Sites per video | 8 (1–20) | Enabled sources queried per code; slots pass to the next source on ban/failure |
+| Parallel scrapes | 4 (1–32) | Normalized-code groups processed concurrently |
+| Request spacing | 500 ms | Per-source pause between page fetches (minimum 250 ms enforced) |
+| Successful-scrape cache | 720 h (30 days) | `0` = records do not expire on their own |
+| Not-found cache | 168 h (7 days) | `0` **disables negative caching** |
+| Build collections | On | Master switch for the collections task |
+| Also by studio / genre / year | **Off** | Optional flat grouped collections |
+| All Videos and Newest Releases collections | On | Library-wide collections |
+| Performer collections per actress / per male actor | On | `Actress - …` / `Actor - …` flat collections |
+| Min videos per person | 2 | Minimum titles for performer, genre, studio and year collections |
+| FlareSolverr URL / Executable path | empty | **Mandatory** — external URL and/or managed child binary (see [FlareSolverr](docs/FLARESOLVERR.md)) |
+
+> [!WARNING]
+> **Image downloads & proxies:** the guarded image client uses `UseProxy=false` so validation sees the real destination. If your Jellyfin server can only reach the internet through a **mandatory outbound HTTP proxy**, plugin image downloads will fail (metadata page scraping through the separate client still works). Configure direct outbound access or expect missing images.
+
+---
+
+<a id="security"></a>
+
+## 🛡️ Reliability & security highlights
+
+- **SSRF-guarded image pipeline:** rejects loopback, private, link-local/cloud-metadata, CGNAT, documentation/benchmark, multicast, ULA/site-local, unspecified, IPv4-mapped and NAT64/Teredo/6to4 targets before any request; every resolved address must be public; redirects are followed manually (max 5) with re-validation per hop; 60 s whole-chain deadline; the guarded client connects only to validated public IPs.
+- **FlareSolverr safety:** the plugin records and verifies its own child (PID, start time, executable name and path), reaps/stops only that verified child, discards stale records, and never kills by name. External instances are never started, stopped or killed.
+- **Cache integrity:** atomic unique-temp + replace writes under per-code locks; readers open with shared-delete access; sweeps and expiry cleanup re-check under lock; corrupt entries are treated as absent; `FindByVideoId` repairs stale index mappings on the slow path.
+- **Person image lifetime:** images are copied atomically into the Person's own metadata folder (`images/`, or plugin data `person-images/<id>/`) so retiring a collection no longer breaks the Person's photo. Person updates are fully async; a `.source` URL sidecar detects portrait URL changes (legacy images refresh once; same-URL byte rotation is not detected).
+- **Bounded work:** thin/title-only records retry at most 3 times after a 6 h grace; language retries at most 3 (only counting when JavLibrary answered); cast repair at most 2. Exhausted items are served from cache and normal scans stop requeueing them until TTL expiry or a deep pass.
+- **Operational honesty:** scheduled scans await the pass, report real progress, honour cancellation and fail on unexpected errors; throwing progress observers no longer break or mask a scan; collections failures fail the scheduled task instead of being swallowed.
+
+More: [docs/IMAGES_AND_SECURITY.md](docs/IMAGES_AND_SECURITY.md) · [docs/CACHE.md](docs/CACHE.md) · [docs/FLARESOLVERR.md](docs/FLARESOLVERR.md).
+
+---
+
+<a id="verified"></a>
+
+## ✅ Verified in production
+
+Live verification was recorded on a Windows **Jellyfin 12.4.0** server against this source tree before the version bump (**1.5.6.0** assembly, source-identical to the **1.5.7** release build):
+
+- **Plugin lifecycle:** plugin loaded **Active**; settings page returned HTTP 200; the managed FlareSolverr child was healthy; **0 API-compatibility warnings, 0 JavOrganizer errors** after deployment (only the expected stale-child-record warning at boot).
+- **Library & scan:** the startup auto-scan completed with **0 items needing JavOrganizer metadata**.
+- **Collections:** owned flat collections rebuilt with stable results on an immediate second rebuild; a scheduled run completed with **0 failures**.
+- **Cache:** atomic-write and stale-temp checks remained clean (**0** temp/`~RF` artifacts).
+- **Offline checks & release build:** **1,100 passed / 0 failed**, identical across repeated runs. The `1.5.7` release builds for Jellyfin 10.9 (`net8.0`) and 10.8 (`net6.0`) succeed with **0 warnings / 0 errors** (`-warnaserror`), and nine release zips are generated under `dist/`.
+
+**Scope & known limits**
+
+- Runtime-tested only on Jellyfin **12.4.0** (Windows); the 10.8 and 10.9+ builds are compile-verified with `-warnaserror`.
+- The Jellyfin 12.4 batch user-data path, cooperative stale-language retirement and person-owned image copy/rotation are covered by offline/reflection tests but have not yet been exercised by real scheduled activity.
+- Stale-temp cleanup excludes Jellyfin metadata and person-images temp leftovers; a mandatory outbound HTTP proxy blocks plugin image downloads (see the warning under [Essential settings](#settings)).
+
+Full verification notes and test commands: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
+
+---
+
+<a id="quick-troubleshooting"></a>
+
+## 🩺 Quick troubleshooting
+
+| Symptom | First thing to check |
+|---|---|
+| Plugin is not listed as **Active** after copying files | Copy the plugin DLL and required `HtmlAgilityPack.dll` (`.pdb` optional) into `plugins/JavOrganizer/`, restart Jellyfin, and confirm the version under **Dashboard → Plugins**. |
+| Scan finishes quickly but nothing gets metadata | Check the product code in the file name (`ABC-123` pattern), confirm the source is enabled, and check whether the site needs FlareSolverr. See [Configuration](docs/CONFIGURATION.md) and [Troubleshooting](docs/TROUBLESHOOTING.md). |
+| Covers or backdrops are missing | Confirm Jellyfin has direct outbound internet access; mandatory outbound HTTP proxies block the guarded image client (`UseProxy=false`). See [Images & Security](docs/IMAGES_AND_SECURITY.md). |
+| Collections are missing or outdated | Run **Update JavOrganizer Collections** from **Dashboard → Scheduled Tasks**, confirm **Build collections** is enabled, and remember grouped Studio/Genre/Year collections are off by default. See [Collections](docs/COLLECTIONS.md). |
+| Cloudflare-protected sources (JavLibrary, JavDB, OneJAV, MissAV) return no results or are skipped | Configure the mandatory FlareSolverr companion as above; without it those sites are unavailable. See [FlareSolverr](docs/FLARESOLVERR.md). |
+
+More fixes: [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md).
+
+---
+
+<a id="documentation"></a>
+
+## 📖 Documentation
+
+| Guide | When to read it |
+|---|---|
+| **[Quick Start](docs/QUICKSTART.md)** | Install, create the library, set up FlareSolverr, run your first scan |
+| **[Configuration](docs/CONFIGURATION.md)** | Every setting, scanning modes, filename conventions and library setup |
+| **[Sources](docs/SOURCES.md)** | The 22 sources, priorities, rate limiting and anti-ban behavior |
+| **[FlareSolverr](docs/FLARESOLVERR.md)** | External vs managed setup, lifecycle and troubleshooting |
+| **[Collections](docs/COLLECTIONS.md)** | Flat collection names, ownership, Series/Tag retirement, sorting and photo identity |
+| **[Cache](docs/CACHE.md)** | Cache/negative-cache semantics, retry budgets and daily cleanup |
+| **[Images & Security](docs/IMAGES_AND_SECURITY.md)** | Guarded cover/backdrop downloads, performer photos, `.source` rotation and proxy limits |
+| **[Architecture](docs/ARCHITECTURE.md)** | End-to-end pipeline and retry/cache flow |
+| **[Troubleshooting](docs/TROUBLESHOOTING.md)** | Missing metadata, wrong titles, absent collections, failed tasks and images |
+| **[Development](docs/DEVELOPMENT.md)** | Build/test commands, project layout, platform support, compatibility and verification |
+| **[Changelog](docs/CHANGELOG.md)** | 1.5.7 release notes, upgrade notes and archived upstream history |
+
+[**Contributing**](CONTRIBUTING.md) · [**Security policy**](SECURITY.md) · [**Code of conduct**](CODE_OF_CONDUCT.md) · [**License (MIT)**](LICENSE)
+
+---
+
+<a id="project-layout"></a>
+
+## 🗂️ Project layout
+
+```text
+JavOrganizer/
+├── README.md                     # this landing page
+├── LICENSE / SECURITY.md / CONTRIBUTING.md / CODE_OF_CONDUCT.md
+├── manifest.json                 # upstream-compatible release manifest
+├── src/
+│   └── Jellyfin.Plugin.JavOrganizer/
+│       ├── Jellyfin.Plugin.JavOrganizer.csproj
+│       ├── *.cs                  # plugin, scrapers, cache, images, scans, collections
+│       └── Configuration/configPage.html
+├── tests/
+│   └── SmokeTest/                # offline regression suite (1,100 checks) + Fixtures/
+├── tools/
+│   └── LiveScrape/               # optional manual live-network harness
+├── scripts/
+│   ├── build.ps1                 # Windows publish + per-line release zips
+│   └── build.sh                  # macOS/Linux build twin
+├── docs/                         # user, operator and developer guides + assets/
+└── .github/workflows/build.yml   # CI build, compatibility matrix and offline tests
+```
+
+---
+
+<a id="changelog"></a>
+
+## 📋 Local changelog snapshot
+
+The detailed 1.5.7 changelog, upgrade notes and archived upstream history live in [docs/CHANGELOG.md](docs/CHANGELOG.md). Highlights of the **1.5.7** release:
+
+- **FlareSolverr ownership & URL-scoped solves:** verified own-child lifecycle, background health polling, no by-name kills; shared solves no longer hand one URL's page to another URL's waiter.
+- **Collections:** ownership markers, unique-template adoption only, owned-only retirement and restoration, failure reporting, Series/Tag retirement, legacy wall/colon cleanup.
+- **Cache & scans:** negative-cache fixes (`0` disables), bounded thin/language/cast retries, atomic writes/locks/index hygiene, per-code dedupe, scheduled-scan awaiting, real progress, cancellation and auto-scan stop safety.
+- **Images & performers:** SSRF guard, async person-owned image copies, `.source` portrait rotation markers, provenance-aware namesake-safe photos.
+- **Hygiene:** `Random.Shared` jitter, cooperative stale-language scraper retirement, one-time `JavApiCompat` warnings + exception unwrapping, Jellyfin 12.4 batch user data with exact fallback, stale index repair, progress observer hardening, deterministic 1,100-check suite with golden fixtures and age-guarded stale-temp cleanup.
+
+**Upgrade notes in brief:** legacy collection images refresh once after upgrade; mandatory outbound proxies block plugin image downloads (`UseProxy=false`); owned legacy Series/Tag collections are retired while unmarked older Tag collections are kept with a warning; stricter namesake photo matching may replace some photos with covers; legacy retry/negative markers keep their existing TTL until deep-scanned or expired; release zips are published on the `1.5.7` GitHub release and mirrored under `dist/` after a local build.
+
+---
+
+<a id="support"></a>
+
+## 🤝 Support & contributing
+
+- **Bugs / ideas:** open an issue on the [upstream repository](https://github.com/CodeW-Otis/JavOrganizer/issues) for upstream behavior, or keep local changes in this repository. Include logs, plugin version, Jellyfin version and the failing product code (never include API keys or cookies).
+- **Contributing:** read [CONTRIBUTING.md](CONTRIBUTING.md) and run `dotnet run --project tests/SmokeTest -c Release -p:TargetFramework=net8.0` plus both target builds before proposing changes.
+- **Security:** report vulnerabilities privately as described in [SECURITY.md](SECURITY.md).
+
+## 📄 License
+
+MIT — see [LICENSE](LICENSE). Upstream JavOrganizer by [CodeW-Otis](https://github.com/CodeW-Otis/JavOrganizer); this 1.5.7 fork preserves the upstream license and history.
+
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/CodeW-Otis/JavOrganizer/main/Logo.png" alt="JavOrganizer" width="60">
+---
 
-**[📖 Quick Start](QUICKSTART.md)** · **[🤝 Contributing](CONTRIBUTING.md)** · **[🛡️ Security](SECURITY.md)** · **[📜 Code of Conduct](CODE_OF_CONDUCT.md)** · **[⚖️ License](LICENSE)**
+[⬆ Back to top](#javorganizer) · [Upstream issues](https://github.com/CodeW-Otis/JavOrganizer/issues) · [Upstream repository](https://github.com/CodeW-Otis/JavOrganizer)
 
-<sub>JavOrganizer is a metadata scraper and is not affiliated with Jellyfin or any of the scraped sites.<br>Scrape responsibly: keep the request delay enabled for large libraries, and respect each site's terms.</sub>
+<sub>JavOrganizer is an unofficial metadata scraper for Jellyfin. Not affiliated with Jellyfin or any scraped site. Scrape responsibly and respect each site's terms.</sub>
 
-<sub>Made with ❤️ for the Jellyfin community</sub>
-
-<a href="#javorganizer">⬆ Back to top</a>
+<sub>Made with ❤️ for the Jellyfin community · MIT licensed</sub>
 
 </div>

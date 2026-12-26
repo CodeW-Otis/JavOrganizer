@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- Live-network scrape harness. Deliberately separate from tools/SmokeTest,
+  <!-- Live-network scrape harness. Deliberately separate from tests/SmokeTest,
        which must stay offline: this one hits the real sites to answer "does
        scraping actually work right now?".
        Run: dotnet run  (project tools/LiveScrape)  -c Release  [code] -->
@@ -18,27 +18,29 @@
 
   <ItemGroup>
     <Compile Include="Program.cs" />
-    <Compile Include="..\..\JavCodeParser.cs" Link="JavCodeParser.cs" />
-    <Compile Include="..\..\JavVideo.cs" Link="JavVideo.cs" />
-    <Compile Include="..\..\JavSiteCatalog.cs" Link="JavSiteCatalog.cs" />
-    <Compile Include="..\..\GenericSiteScraper.cs" Link="GenericSiteScraper.cs" />
-    <Compile Include="..\..\SiteScraper.cs" Link="SiteScraper.cs" />
-    <Compile Include="..\..\PerSiteRateLimiter.cs" Link="PerSiteRateLimiter.cs" />
-    <Compile Include="..\..\AdaptiveThrottle.cs" Link="AdaptiveThrottle.cs" />
-    <Compile Include="..\..\FlareSolverrUrls.cs" Link="FlareSolverrUrls.cs" />
-    <Compile Include="..\..\JavMetadataProvider.cs" Link="JavMetadataProvider.cs" />
-    <Compile Include="..\..\Plugin.cs" Link="Plugin.cs" />
-    <Compile Include="..\..\PluginConfiguration.cs" Link="PluginConfiguration.cs" />
-    <Compile Include="..\..\JavHttp.cs" Link="JavHttp.cs" />
-    <Compile Include="..\..\JavScraperFactory.cs" Link="JavScraperFactory.cs" />
-    <Compile Include="..\..\JavCache.cs" Link="JavCache.cs" />
-    <Compile Include="..\..\JavLibraryScraper.cs" Link="JavLibraryScraper.cs" />
-    <Compile Include="..\..\JavDbScraper.cs" Link="JavDbScraper.cs" />
-    <Compile Include="..\..\JavBusScraper.cs" Link="JavBusScraper.cs" />
-    <Compile Include="..\..\MissAvScraper.cs" Link="MissAvScraper.cs" />
+    <Compile Include="..\..\src\Jellyfin.Plugin.JavOrganizer\JavCodeParser.cs" Link="JavCodeParser.cs" />
+    <Compile Include="..\..\src\Jellyfin.Plugin.JavOrganizer\JavVideo.cs" Link="JavVideo.cs" />
+    <Compile Include="..\..\src\Jellyfin.Plugin.JavOrganizer\JavSiteCatalog.cs" Link="JavSiteCatalog.cs" />
+    <Compile Include="..\..\src\Jellyfin.Plugin.JavOrganizer\GenericSiteScraper.cs" Link="GenericSiteScraper.cs" />
+    <Compile Include="..\..\src\Jellyfin.Plugin.JavOrganizer\SiteScraper.cs" Link="SiteScraper.cs" />
+    <Compile Include="..\..\src\Jellyfin.Plugin.JavOrganizer\PerSiteRateLimiter.cs" Link="PerSiteRateLimiter.cs" />
+    <Compile Include="..\..\src\Jellyfin.Plugin.JavOrganizer\AdaptiveThrottle.cs" Link="AdaptiveThrottle.cs" />
+    <Compile Include="..\..\src\Jellyfin.Plugin.JavOrganizer\FlareSolverrUrls.cs" Link="FlareSolverrUrls.cs" />
+    <Compile Include="..\..\src\Jellyfin.Plugin.JavOrganizer\JavMetadataProvider.cs" Link="JavMetadataProvider.cs" />
+    <Compile Include="..\..\src\Jellyfin.Plugin.JavOrganizer\Plugin.cs" Link="Plugin.cs" />
+    <Compile Include="..\..\src\Jellyfin.Plugin.JavOrganizer\PluginConfiguration.cs" Link="PluginConfiguration.cs" />
+    <Compile Include="..\..\src\Jellyfin.Plugin.JavOrganizer\JavHttp.cs" Link="JavHttp.cs" />
+    <Compile Include="..\..\src\Jellyfin.Plugin.JavOrganizer\JavScraperFactory.cs" Link="JavScraperFactory.cs" />
+    <Compile Include="..\..\src\Jellyfin.Plugin.JavOrganizer\JavCache.cs" Link="JavCache.cs" />
+    <Compile Include="..\..\src\Jellyfin.Plugin.JavOrganizer\JavLibraryScraper.cs" Link="JavLibraryScraper.cs" />
+    <Compile Include="..\..\src\Jellyfin.Plugin.JavOrganizer\JavDbScraper.cs" Link="JavDbScraper.cs" />
+    <Compile Include="..\..\src\Jellyfin.Plugin.JavOrganizer\JavBusScraper.cs" Link="JavBusScraper.cs" />
+    <Compile Include="..\..\src\Jellyfin.Plugin.JavOrganizer\MissAvScraper.cs" Link="MissAvScraper.cs" />
+    <Compile Include="..\..\src\Jellyfin.Plugin.JavOrganizer\AvDanYuScraper.cs" Link="AvDanYuScraper.cs" />
+    <Compile Include="..\..\src\Jellyfin.Plugin.JavOrganizer\StashDbScraper.cs" Link="StashDbScraper.cs" />
     <!-- Linked because JavMetadataProvider calls it to bridge the Jellyfin
          API differences between versions. -->
-    <Compile Include="..\..\JavApiCompat.cs" Link="JavApiCompat.cs" />
+    <Compile Include="..\..\src\Jellyfin.Plugin.JavOrganizer\JavApiCompat.cs" Link="JavApiCompat.cs" />
   </ItemGroup>
 
   <ItemGroup>

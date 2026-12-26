@@ -15,7 +15,7 @@
 | 🌐 **Fix a broken site scraper** | Site markup changes a lot. Sites are defined declaratively in `JavSiteCatalog.cs`, so fixing one usually just means updating a selector string. |
 | ⚡ **Add a new site** | Check out "Adding a site" below to add a new metadata source. |
 | 📝 **Improve documentation** | Found a typo or something confusing? Docs PRs are always welcome. |
-| 🧪 **Extend the test suite** | Add to `tools/SmokeTest` to help us catch issues without hitting live sites. |
+| 🧪 **Extend the test suite** | Add to `tests/SmokeTest` to help us catch issues without hitting live sites. |
 
 ## 💻 Development setup
 
@@ -30,12 +30,12 @@
 2. Build and run the offline test suite:
 
 ```powershell
-.\build.ps1                                       # Windows: builds both lines into dist\
-dotnet run --project tools/SmokeTest -c Release   # runs the offline smoke tests
+.\scripts\build.ps1                                       # Windows: builds both lines into dist\
+dotnet run --project tests/SmokeTest -c Release   # runs the offline smoke tests
 ```
 
 ```bash
-./build.sh                                        # macOS / Linux: same dist\ layout
+./scripts/build.sh                                        # macOS / Linux: same dist\ layout
 dotnet run --project tools/SmokeTest -c Release   # runs the offline smoke tests
 ```
 
@@ -57,7 +57,7 @@ Most sites can be added without writing any custom scraper logic.
 2. **Add Toggle**: Add a `UseMySite` property to `PluginConfiguration.cs` (set it to true by default in the constructor).
 3. **Wire Toggle**: Check your toggle in `JavSiteCatalog.IsEnabled`.
 4. **Update UI**: Add the toggle switch to `Configuration/configPage.html`.
-5. **Add Test**: Add a test case to `tools/SmokeTest/Program.cs` with a snippet of the site's HTML.
+5. **Add Test**: Add a test case to `tests/SmokeTest/Program.cs` with a snippet of the site's HTML.
 
 <details>
 <summary><strong>View SiteDefinition Example</strong></summary>
@@ -102,7 +102,7 @@ new SiteDefinition
 
 > **Quick checklist before you open a PR:**
 > 
-> - [ ] `build.ps1` / `build.sh` runs without warnings
+> - [ ] `scripts/build.ps1` / `scripts/build.sh` runs without warnings
 > - [ ] `tools/SmokeTest` passes
 > - [ ] New sites have a config toggle, config UI checkbox, and test
 > - [ ] `README.md` is updated (if you added or changed a site)

@@ -1,0 +1,88 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Smoke test for the JavOrganizer plugin's core logic. The plugin's
+       source files are compiled directly into this binary (no server
+       needed): code parsing, catalog URL building, generic-scraper HTML
+       parsing and the multi-site merge rules. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>JavOrganizerSmokeTest</AssemblyName>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <!-- Only the .NET 9/10 ASP.NET runtime is installed here; roll forward
+         from the net8.0 target at run time. -->
+    <RollForward>Major</RollForward>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <Compile Include="..\..\src\Jellyfin.Plugin.JavOrganizer\JavCodeParser.cs" Link="JavCodeParser.cs" />
+    <Compile Include="..\..\src\Jellyfin.Plugin.JavOrganizer\JavVideo.cs" Link="JavVideo.cs" />
+    <Compile Include="..\..\src\Jellyfin.Plugin.JavOrganizer\JavSiteCatalog.cs" Link="JavSiteCatalog.cs" />
+    <Compile Include="..\..\src\Jellyfin.Plugin.JavOrganizer\GenericSiteScraper.cs" Link="GenericSiteScraper.cs" />
+    <Compile Include="..\..\src\Jellyfin.Plugin.JavOrganizer\SiteScraper.cs" Link="SiteScraper.cs" />
+    <Compile Include="..\..\src\Jellyfin.Plugin.JavOrganizer\PerSiteRateLimiter.cs" Link="PerSiteRateLimiter.cs" />
+    <Compile Include="..\..\src\Jellyfin.Plugin.JavOrganizer\AdaptiveThrottle.cs" Link="AdaptiveThrottle.cs" />
+    <Compile Include="..\..\src\Jellyfin.Plugin.JavOrganizer\FlareSolverrUrls.cs" Link="FlareSolverrUrls.cs" />
+    <Compile Include="..\..\src\Jellyfin.Plugin.JavOrganizer\JavMetadataProvider.cs" Link="JavMetadataProvider.cs" />
+    <Compile Include="..\..\src\Jellyfin.Plugin.JavOrganizer\JavHttp.cs" Link="JavHttp.cs" />
+    <Compile Include="..\..\src\Jellyfin.Plugin.JavOrganizer\Plugin.cs" Link="Plugin.cs" />
+    <Compile Include="..\..\src\Jellyfin.Plugin.JavOrganizer\PluginConfiguration.cs" Link="PluginConfiguration.cs" />
+    <Compile Include="..\..\src\Jellyfin.Plugin.JavOrganizer\JavScraperFactory.cs" Link="JavScraperFactory.cs" />
+    <Compile Include="..\..\src\Jellyfin.Plugin.JavOrganizer\JavCache.cs" Link="JavCache.cs" />
+    <Compile Include="..\..\src\Jellyfin.Plugin.JavOrganizer\JavLibraryScraper.cs" Link="JavLibraryScraper.cs" />
+    <Compile Include="..\..\src\Jellyfin.Plugin.JavOrganizer\JavDbScraper.cs" Link="JavDbScraper.cs" />
+    <Compile Include="..\..\src\Jellyfin.Plugin.JavOrganizer\JavBusScraper.cs" Link="JavBusScraper.cs" />
+    <Compile Include="..\..\src\Jellyfin.Plugin.JavOrganizer\MissAvScraper.cs" Link="MissAvScraper.cs" />
+    <Compile Include="..\..\src\Jellyfin.Plugin.JavOrganizer\AvDanYuScraper.cs" Link="AvDanYuScraper.cs" />
+    <Compile Include="..\..\src\Jellyfin.Plugin.JavOrganizer\StashDbScraper.cs" Link="StashDbScraper.cs" />
+    <Compile Include="..\..\src\Jellyfin.Plugin.JavOrganizer\JavPersonProfiles.cs" Link="JavPersonProfiles.cs" />
+    <!-- Linked for its item-completeness predicates (IsSparselyScraped),
+         which decide whether a scraped item is picked up again. -->
+    <Compile Include="..\..\src\Jellyfin.Plugin.JavOrganizer\JavScanTrigger.cs" Link="JavScanTrigger.cs" />
+    <!-- Linked so the offline suite runs the real scheduled task (awaits the
+         pass, real progress, cancellation) and the real auto-scan service
+         (cancellable startup delay) against the trigger's test seams (JAV-008). -->
+    <Compile Include="..\..\src\Jellyfin.Plugin.JavOrganizer\JavScanScheduledTask.cs" Link="JavScanScheduledTask.cs" />
+    <Compile Include="..\..\src\Jellyfin.Plugin.JavOrganizer\JavAutoScanService.cs" Link="JavAutoScanService.cs" />
+    <!-- Linked so the offline suite exercises the real person image provider
+         end-to-end (identity-safe photo resolution, JAV-010). -->
+    <Compile Include="..\..\src\Jellyfin.Plugin.JavOrganizer\JavPersonImageProvider.cs" Link="JavPersonImageProvider.cs" />
+    <!-- Linked for the collections like-scoring rule (LikeScore). -->
+    <Compile Include="..\..\src\Jellyfin.Plugin.JavOrganizer\JavCollectionsTask.cs" Link="JavCollectionsTask.cs" />
+    <!-- Linked because JavScanTrigger and JavMetadataProvider call it to
+         bridge the Jellyfin API differences between versions. -->
+    <Compile Include="..\..\src\Jellyfin.Plugin.JavOrganizer\JavApiCompat.cs" Link="JavApiCompat.cs" />
+    <!-- Linked so the offline suite exercises the real managed-FlareSolverr
+         lifecycle: child ownership record, orphan verification, non-blocking
+         health poll (JAV-002). -->
+    <Compile Include="..\..\src\Jellyfin.Plugin.JavOrganizer\FlareSolverrHostedService.cs" Link="FlareSolverrHostedService.cs" />
+    <Compile Include="..\..\src\Jellyfin.Plugin.JavOrganizer\WindowsKillOnCloseJob.cs" Link="WindowsKillOnCloseJob.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Jellyfin.Controller" Version="10.10.7" />
+    <PackageReference Include="Jellyfin.Model" Version="10.10.7" />
+    <PackageReference Include="HtmlAgilityPack" Version="1.11.74" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="8.0.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The settings page, embedded under the exact resource name the plugin
+         gives it, so the test can inspect the page the plugin really ships. -->
+    <EmbeddedResource Include="..\..\src\Jellyfin.Plugin.JavOrganizer\Configuration\configPage.html"
+                      LogicalName="Jellyfin.Plugin.JavOrganizer.Configuration.configPage.html" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Synthetic golden scraper fixtures (JAV-014b): sanitized HTML pages
+         served to the real scrapers by the fixture HTTP handler. Copied next
+         to the test binary; the tests load them only from
+         AppContext.BaseDirectory/Fixtures. -->
+    <None Update="Fixtures\**\*.html" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

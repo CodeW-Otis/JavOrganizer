@@ -1,0 +1,30 @@
+[← Back to README](../README.md)
+
+## 🔍 Fixing missing metadata issues
+
+If some videos show only a filename, a Japanese title, or are missing covers/cast, work through this checklist:
+
+1. **Run a pass.** Use **Scan Library Now** on the settings page for a normal pass (missing metadata, thin records with retry budget left, bounded language/cast repairs, sparse records whose cache aged out), or wait for the 6-hour scheduled scan.
+2. **Force a deep pass when needed.** **Deep Re-scrape Everything** refreshes every video with a parseable code, purges each code's cache once just before its first item, resets retry budgets and is the explicit escape hatch for codes stuck behind a spent negative/retry budget.
+3. **Check FlareSolverr.** Sites behind Cloudflare need a working solver; the settings page shows a health badge and a **Test FlareSolverr Connection** button.
+4. **Known limits are intentional.** A title that has no English release is retried at most 3 times (only counting rounds where JavLibrary answered). Title-only records get at most 3 thin retries after their 6-hour grace; castless records at most 2 cast-repair retries. After a budget is spent, cached data is served and normal scans stop re-queueing that item until the cache TTL lapses or a deep pass runs. Negative-cache markers are honored for fresh lookups (default 7 days; `0` disables negative caching) and a deep pass bypasses them.
+5. **Check the log.** Source-specific failures (rate limits, bans, timeouts) are logged; the **Site status** panel shows active/banned/unreachable sources.
+
+> [!IMPORTANT]
+> Upgrading from older versions? After the first collections rebuild on this local build, legacy plugin-owned `Series - …`/`Tag - …` collections are removed (unowned look-alike collections are kept). Legacy collection images without a `.source` marker are re-downloaded once.
+
+## ❓ Troubleshooting
+
+| Symptom | What to check |
+|---|---|
+| **Plugin not listed / won't load** | Use the build matching your Jellyfin line (`net6.0` for 10.8, `net8.0` for 10.9+, including 12.x). The 1.5.7 catalog manifest/release assets include these changes; alternatively deploy the locally built `Jellyfin.Plugin.JavOrganizer.dll`, `HtmlAgilityPack.dll` and optional `.pdb` into `plugins/JavOrganizer/` and restart. |
+| **Some videos only show a filename or Japanese title** | Check the log for code extraction; code must contain a standard product code in the filename or item name. A missing English title is retried at most 3 times (only counting rounds where JavLibrary answered); after that the Japanese title is served until a deep pass or TTL expiry. Make sure FlareSolverr is healthy for Cloudflare-protected sources. |
+| **Movies show title + cover but no performers / no actress collection** | The plugin builds cast from enabled sources that credit performers. A substantive record without cast gets at most 2 cast-repair retries; a title-only record gets at most 3 thin retries after its 6-hour grace. After budgets are spent, normal scans stop requeueing it; run **Deep Re-scrape Everything** to retry, or accept that no site credits that title. A performer also needs **Min videos per person** titles for a collection. |
+| **Collections are missing or old names remain** | Open **Dashboard → Scheduled Tasks → Update JavOrganizer Collections** and run it (there is no collections button on the plugin settings page). Current collections are flat: `Actress - …`, `Actor - …`, `Genre - …`, `Studio - …`, `Year - …`, plus Most Viewed/Liked, All Videos and Newest Releases. Old walls, colon names and owned Series/Tag collections are retired on rebuild; unowned look-alike collections are deliberately kept. If **Build collections** is off or the library has no scraped videos, retirement does not run. |
+| **A collections task shows Failed** | One or more collection syncs failed; the task logs `JavOrganizer collections finished with N failure(s); M collections were built; see warnings above` and marks the task Failed. Check warnings for the named collection; other collections continue. A skipped conflict/unowned collection is warned but is not counted as a failure. |
+| **A performer photo disappeared or changed to a cover** | Photo matching is identity-strict: a name recorded with conflicting star IDs, or a spelling that matches multiple identities, receives no photo instead of a possibly wrong one. Ambiguous performers fall back to their own title cover. This is intentional. |
+| **Old portrait didn't change** | Portrait URLs use a constant local filename plus a `.source` URL sidecar. If the source URL changed, the next collections task re-downloads and updates the person copy; if only the bytes at the same URL changed, delete the stored image and its `.source` sidecar to force a refresh. Legacy images without a sidecar refresh once after upgrade. |
+| **Images fail to download behind a proxy** | The guarded image client uses `UseProxy=false` so validation sees the real destination. Deployments requiring a mandatory outbound HTTP proxy cannot download plugin images (metadata page scraping through the separate client still works). Use direct outbound access for the Jellyfin server or pre-seed/accept missing images. |
+| **FlareSolverr crashes/missing after a crash** | Restart Jellyfin. The plugin only manages the child it started and verified (PID/start time/name/path; Windows Job Object); it never kills processes by name or cleans up unrelated `chromedriver` processes. External FlareSolverr instances are your responsibility. |
+| **Sites still blocked** | The plugin backs off and skips banned/unreachable sources; check the site-status board and logs. Do not raise request aggressiveness when blocked; wait, lower concurrency, or use FlareSolverr. |
+| **Need fresh data for one code or everything** | **Deep Re-scrape Everything** purges each code's cache once and bypasses spent retry/negative budgets. It does not delete already-downloaded poster files; remove a specific stored image/marker if needed. |

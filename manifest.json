@@ -2,11 +2,83 @@
   {
     "guid": "e9e8bfe2-5e0f-4d1a-9a3c-7b7ea4e7581c",
     "name": "JavOrganizer",
-    "overview": "JAV metadata and cover art from 19 websites, scraped in parallel",
-    "description": "Identifies JAV titles by product code in the file name and scrapes up to 19 websites simultaneously per code — JavLibrary, JavDB, JavBus, MissAV (+mirror), OneJAV, FANZA/DMM digital + DVD, JavLand, 123AV, SEXTB, SupJav, JavGG, JavSeen, JavMix, JavQuick, JavTube, jav.guru and MGStage — merging English titles, actresses and male actors, studio, genres, release date, runtime, cover art and scene backdrops. Advanced anti-ban system, Cloudflare bypass via optional FlareSolverr, automatic scanning, manual scan controls with live progress on the settings page, gender browse collections ordered by total views, and gender-aware people collections.",
+    "overview": "JAV metadata, artwork and flat owned collections from 22 sources in Jellyfin",
+    "description": "Identifies JAV titles by product code in the file name and merges metadata, artwork and cast from up to 22 sources — JavLibrary, JavDB, JavBus, MissAV (+ mirror), OneJAV, FANZA digital/DVD, JavLand, 123AV, SEXTB, WordPress catalog sites, jav.guru, MGStage, StashDB (API key), JavTrailers and AvDanYuWiki. Builds flat, owned Jellyfin collections (Actress, Actor, Genre, Studio, Year plus Most Viewed, Most Liked, All Videos and Newest Releases), downloads artwork through an SSRF-guarded image client, keeps performer photos identity-safe, and ships bounded retries, negative caching, atomic cache writes, reliable scheduled scanning and an owned-child FlareSolverr lifecycle.",
     "owner": "JavOrganizer contributors",
     "category": "Metadata",
     "versions": [
+      {
+        "version": "1.5.7",
+        "changelog": "JavOrganizer 1.5.7 — local fork release on upstream 1.5.6. Reliability, security and UX release: URL-scoped FlareSolverr solves and verified owned-child lifecycle; flat owned collections with Series/Tag retirement and conservative adoption; bounded thin/language/cast retries and corrected negative caching; atomic cache writes, per-code locks and index hygiene; SSRF-guarded image downloads with bounded response buffers; identity-safe performer photos; capture hardening (404/410 confirmed misses, MissAV code verification, AvDanYu spaced names, merged performer profile links); and verified 1.5.7 release builds.",
+        "targetAbi": "12.4.0.0",
+        "sourceUrl": "https://github.com/CodeW-Otis/JavOrganizer/releases/download/1.5.7/JavOrganizer-124-1.5.7.0.zip",
+        "checksum": "d87079ae1dd9237d0d960df3384f9009",
+        "timestamp": "2026-12-26T09:39:16Z"
+      },
+      {
+        "version": "1.5.7",
+        "changelog": "JavOrganizer 1.5.7 — local fork release on upstream 1.5.6. Reliability, security and UX release: URL-scoped FlareSolverr solves and verified owned-child lifecycle; flat owned collections with Series/Tag retirement and conservative adoption; bounded thin/language/cast retries and corrected negative caching; atomic cache writes, per-code locks and index hygiene; SSRF-guarded image downloads with bounded response buffers; identity-safe performer photos; capture hardening (404/410 confirmed misses, MissAV code verification, AvDanYu spaced names, merged performer profile links); and verified 1.5.7 release builds.",
+        "targetAbi": "12.3.0.0",
+        "sourceUrl": "https://github.com/CodeW-Otis/JavOrganizer/releases/download/1.5.7/JavOrganizer-123-1.5.7.0.zip",
+        "checksum": "af4af6708b57df83e61b4c99af479349",
+        "timestamp": "2026-12-26T09:39:16Z"
+      },
+      {
+        "version": "1.5.7",
+        "changelog": "JavOrganizer 1.5.7 — local fork release on upstream 1.5.6. Reliability, security and UX release: URL-scoped FlareSolverr solves and verified owned-child lifecycle; flat owned collections with Series/Tag retirement and conservative adoption; bounded thin/language/cast retries and corrected negative caching; atomic cache writes, per-code locks and index hygiene; SSRF-guarded image downloads with bounded response buffers; identity-safe performer photos; capture hardening (404/410 confirmed misses, MissAV code verification, AvDanYu spaced names, merged performer profile links); and verified 1.5.7 release builds.",
+        "targetAbi": "12.2.0.0",
+        "sourceUrl": "https://github.com/CodeW-Otis/JavOrganizer/releases/download/1.5.7/JavOrganizer-122-1.5.7.0.zip",
+        "checksum": "b106380aff2c9c419c52274ef4853c0a",
+        "timestamp": "2026-12-26T09:39:16Z"
+      },
+      {
+        "version": "1.5.7",
+        "changelog": "JavOrganizer 1.5.7 — local fork release on upstream 1.5.6. Reliability, security and UX release: URL-scoped FlareSolverr solves and verified owned-child lifecycle; flat owned collections with Series/Tag retirement and conservative adoption; bounded thin/language/cast retries and corrected negative caching; atomic cache writes, per-code locks and index hygiene; SSRF-guarded image downloads with bounded response buffers; identity-safe performer photos; capture hardening (404/410 confirmed misses, MissAV code verification, AvDanYu spaced names, merged performer profile links); and verified 1.5.7 release builds.",
+        "targetAbi": "12.1.0.0",
+        "sourceUrl": "https://github.com/CodeW-Otis/JavOrganizer/releases/download/1.5.7/JavOrganizer-121-1.5.7.0.zip",
+        "checksum": "56d894483365f005db60f39e40ec9ffb",
+        "timestamp": "2026-12-26T09:39:16Z"
+      },
+      {
+        "version": "1.5.7",
+        "changelog": "JavOrganizer 1.5.7 — local fork release on upstream 1.5.6. Reliability, security and UX release: URL-scoped FlareSolverr solves and verified owned-child lifecycle; flat owned collections with Series/Tag retirement and conservative adoption; bounded thin/language/cast retries and corrected negative caching; atomic cache writes, per-code locks and index hygiene; SSRF-guarded image downloads with bounded response buffers; identity-safe performer photos; capture hardening (404/410 confirmed misses, MissAV code verification, AvDanYu spaced names, merged performer profile links); and verified 1.5.7 release builds.",
+        "targetAbi": "12.0.0.0",
+        "sourceUrl": "https://github.com/CodeW-Otis/JavOrganizer/releases/download/1.5.7/JavOrganizer-120-1.5.7.0.zip",
+        "checksum": "4462b0d5adad41aa3e1fa97594af3cbc",
+        "timestamp": "2026-12-26T09:39:16Z"
+      },
+      {
+        "version": "1.5.7",
+        "changelog": "JavOrganizer 1.5.7 — local fork release on upstream 1.5.6. Reliability, security and UX release: URL-scoped FlareSolverr solves and verified owned-child lifecycle; flat owned collections with Series/Tag retirement and conservative adoption; bounded thin/language/cast retries and corrected negative caching; atomic cache writes, per-code locks and index hygiene; SSRF-guarded image downloads with bounded response buffers; identity-safe performer photos; capture hardening (404/410 confirmed misses, MissAV code verification, AvDanYu spaced names, merged performer profile links); and verified 1.5.7 release builds.",
+        "targetAbi": "10.11.11.0",
+        "sourceUrl": "https://github.com/CodeW-Otis/JavOrganizer/releases/download/1.5.7/JavOrganizer-1011-1.5.7.0.zip",
+        "checksum": "e786dbd71d1e4482dbd1c07ee3fd34c3",
+        "timestamp": "2026-12-26T09:39:16Z"
+      },
+      {
+        "version": "1.5.7",
+        "changelog": "JavOrganizer 1.5.7 — local fork release on upstream 1.5.6. Reliability, security and UX release: URL-scoped FlareSolverr solves and verified owned-child lifecycle; flat owned collections with Series/Tag retirement and conservative adoption; bounded thin/language/cast retries and corrected negative caching; atomic cache writes, per-code locks and index hygiene; SSRF-guarded image downloads with bounded response buffers; identity-safe performer photos; capture hardening (404/410 confirmed misses, MissAV code verification, AvDanYu spaced names, merged performer profile links); and verified 1.5.7 release builds.",
+        "targetAbi": "10.10.7.0",
+        "sourceUrl": "https://github.com/CodeW-Otis/JavOrganizer/releases/download/1.5.7/JavOrganizer-1010-1.5.7.0.zip",
+        "checksum": "f05e1ab860735ae79286a10512eaea2e",
+        "timestamp": "2026-12-26T09:39:16Z"
+      },
+      {
+        "version": "1.5.7",
+        "changelog": "JavOrganizer 1.5.7 — local fork release on upstream 1.5.6. Reliability, security and UX release: URL-scoped FlareSolverr solves and verified owned-child lifecycle; flat owned collections with Series/Tag retirement and conservative adoption; bounded thin/language/cast retries and corrected negative caching; atomic cache writes, per-code locks and index hygiene; SSRF-guarded image downloads with bounded response buffers; identity-safe performer photos; capture hardening (404/410 confirmed misses, MissAV code verification, AvDanYu spaced names, merged performer profile links); and verified 1.5.7 release builds.",
+        "targetAbi": "10.9.11.0",
+        "sourceUrl": "https://github.com/CodeW-Otis/JavOrganizer/releases/download/1.5.7/JavOrganizer-109-1.5.7.0.zip",
+        "checksum": "ee73c7455a354100225506c332d22343",
+        "timestamp": "2026-12-26T09:39:16Z"
+      },
+      {
+        "version": "1.5.7",
+        "changelog": "JavOrganizer 1.5.7 — local fork release on upstream 1.5.6. Reliability, security and UX release: URL-scoped FlareSolverr solves and verified owned-child lifecycle; flat owned collections with Series/Tag retirement and conservative adoption; bounded thin/language/cast retries and corrected negative caching; atomic cache writes, per-code locks and index hygiene; SSRF-guarded image downloads with bounded response buffers; identity-safe performer photos; capture hardening (404/410 confirmed misses, MissAV code verification, AvDanYu spaced names, merged performer profile links); and verified 1.5.7 release builds.",
+        "targetAbi": "10.8.13.0",
+        "sourceUrl": "https://github.com/CodeW-Otis/JavOrganizer/releases/download/1.5.7/JavOrganizer-108-1.5.7.0.zip",
+        "checksum": "e021d71cff81dd75ae0395e30ae9cd4c",
+        "timestamp": "2026-12-26T09:39:16Z"
+      },
       {
         "version": "1.5.6",
         "changelog": "Localized MissAV pages (zh/tw) now parse their cast labels and keep every credited performer, so actress collections can be built from Chinese metadata; a cached record that came back with a title and cover but no performers is re-scraped automatically (bounded per code) so existing libraries heal on a normal scan. Collections are fixed on Jellyfin 12: performer cards no longer delete their own box sets, deleted collections no longer reappear after a restart, and a switched-off group actually disappears. Adds per-group switches (All Videos/Newest, actress, male actor, studio, genre, year), a Studios card that groups per-studio collections, performer name spellings merged by the sites' star ids, and a single-pass cache index that makes the collections task finish in about a second.",
