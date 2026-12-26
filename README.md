@@ -85,7 +85,7 @@ Deploy the plugin into Jellyfin:
 </details>
 
 <details>
-<summary><strong>☁️ FlareSolverr install &amp; setup (mandatory)</strong></summary>
+<summary><strong>☁️ FlareSolverr install &amp; setup</strong></summary>
 
 **FlareSolverr is mandatory for a complete JavOrganizer setup.** It is a separate program (not bundled with the plugin). JavLibrary is the always-on baseline, and JavDB, OneJAV and MissAV sit behind Cloudflare; without a configured solver those sites are skipped and metadata/collections will be incomplete. Install and configure it before your first real scan.
 
