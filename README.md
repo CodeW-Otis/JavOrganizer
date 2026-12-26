@@ -102,32 +102,25 @@ Deploy the plugin into Jellyfin:
 <details>
 <summary><strong>☁️ FlareSolverr install &amp; setup</strong></summary>
 
-**FlareSolverr is mandatory for a complete JavOrganizer setup.** It is a separate program (not bundled). JavLibrary is the always-on baseline, and JavDB, OneJAV and MissAV are behind Cloudflare; without FlareSolverr those sources are skipped and metadata/collections are incomplete.
+**FlareSolverr is mandatory for a complete JavOrganizer setup.** It is a separate program (not bundled with the plugin). JavLibrary is the always-on baseline, and JavDB, OneJAV and MissAV sit behind Cloudflare; without a solver those sites are skipped, so metadata, covers, cast and collections are incomplete.
 
-**Quick locations:** plugin settings: **Dashboard → Plugins → JavOrganizer → FlareSolverr** (or main-menu **JavOrganizer**). Logs: **Dashboard → Logs**, or `C:\ProgramData\Jellyfin\Server\log\` (Windows), `/var/log/jellyfin/` (Linux), `~/.local/share/jellyfin/log/` (macOS), `<datadir>/log/` (custom). Port: `8191`, localhost/LAN only.
+### What it is
 
-### Windows
+FlareSolverr runs a headless browser, solves the Cloudflare challenge once, and returns the clearance cookie. The plugin reuses that cookie for later requests. You can run FlareSolverr yourself (Docker, NAS or another machine) and point the plugin at it, or let the plugin start and stop a local executable alongside Jellyfin on port `8191`. All settings are in **Dashboard → Plugins → JavOrganizer → FlareSolverr** (or the main-menu **JavOrganizer** entry).
 
-1. **Extract:** download `flaresolverr_windows_x64.zip` from [FlareSolverr releases](https://github.com/FlareSolverr/FlareSolverr/releases). In PowerShell (Administrator):
+### Step 1 — Get FlareSolverr
 
-   ```powershell
-   New-Item -ItemType Directory -Force C:\ProgramData\FlareSolverr | Out-Null
-   Expand-Archive -Path "$HOME\Downloads\flaresolverr_windows_x64.zip" -DestinationPath C:\ProgramData\FlareSolverr -Force
-   ```
+**Windows (standalone, plugin-managed):**
 
-   Executable: `C:\ProgramData\FlareSolverr\flaresolverr.exe` (if the zip has a subfolder, move the exe up). Alternatively use `%LOCALAPPDATA%\FlareSolverr\flaresolverr.exe` when Jellyfin runs under your account.
-2. **Chrome:** install Chrome/Chromium, usually `C:\Program Files\Google\Chrome\Application\chrome.exe`. Don't start FlareSolverr manually.
-3. **Plugin:** leave **FlareSolverr URL** empty; enter `C:\ProgramData\FlareSolverr\flaresolverr.exe` in **FlareSolverr Executable Path**. Click **Save → Test FlareSolverr Connection → Scan Library Now**.
+1. Download `flaresolverr_windows_x64.zip` from the [FlareSolverr releases page](https://github.com/FlareSolverr/FlareSolverr/releases).
+2. Extract it to a permanent folder, for example `C:\ProgramData\FlareSolverr\`, so the executable is `C:\ProgramData\FlareSolverr\flaresolverr.exe`. (`%LOCALAPPDATA%\FlareSolverr\flaresolverr.exe` also works if Jellyfin runs under your account.) If the zip contains a subfolder, move the exe up one level.
+3. Make sure Chrome/Chromium is installed, usually `C:\Program Files\Google\Chrome\Application\chrome.exe`. FlareSolverr needs it to solve challenges.
+4. **Don't start it manually** — the plugin manages it (Step 2).
 
-### Windows Docker
+**Linux (standalone, plugin-managed):**
 
-1. Start Docker Desktop (`C:\Program Files\Docker\Docker\Docker Desktop.exe`) and wait for **Engine running**.
-2. In PowerShell run the single-line Docker command in **Docker** below.
-3. In the plugin enter `http://localhost:8191`; use `http://host.docker.internal:8191` if Jellyfin is a Docker container, or `http://<host-LAN-IP>:8191` if Jellyfin is on another PC (allow TCP `8191` on the Private firewall). Leave the executable path empty; **Save → Test → Scan**.
-
-### Linux
-
-1. **Extract:** download `flaresolverr_linux_x64.tar.gz` from FlareSolverr releases, then:
+1. Download `flaresolverr_linux_x64.tar.gz` from the same releases page.
+2. Extract it to `/opt/flaresolverr` and make the executable available to Jellyfin:
 
    ```bash
    sudo mkdir -p /opt/flaresolverr
@@ -136,53 +129,61 @@ Deploy the plugin into Jellyfin:
    sudo chown -R jellyfin:jellyfin /opt/flaresolverr
    ```
 
-   Executable: `/opt/flaresolverr/flaresolverr`. If the `jellyfin` user doesn't exist, use the account that runs Jellyfin, or `sudo chmod -R a+rX /opt/flaresolverr`.
-2. **Chrome:** install Chrome/Chromium (`/usr/bin/google-chrome`, `/usr/bin/chromium` or `/usr/bin/chromium-browser`). Don't start FlareSolverr manually.
-3. **Plugin:** leave **FlareSolverr URL** empty; enter `/opt/flaresolverr/flaresolverr` in **FlareSolverr Executable Path**. Click **Save → Test FlareSolverr Connection → Scan Library Now**.
+   The executable is `/opt/flaresolverr/flaresolverr`. If the `jellyfin` user does not exist, use the account that runs Jellyfin, or run `sudo chmod -R a+rX /opt/flaresolverr`.
+3. Make sure Chrome/Chromium is installed (usually `/usr/bin/google-chrome`, `/usr/bin/chromium` or `/usr/bin/chromium-browser`).
+4. **Don't start it manually** — the plugin manages it (Step 2).
 
-Prefer Docker on Linux? Start Docker (`sudo systemctl enable --now docker`), run the Docker command below, and enter `http://localhost:8191` (or `http://<host-LAN-IP>:8191` if Jellyfin is in a container).
+**macOS:**
 
-### macOS
+FlareSolverr has no native macOS build — use **Docker** below.
 
-FlareSolverr has no native macOS build — use Docker Desktop (`/Applications/Docker.app`).
-
-1. Open Docker Desktop and wait for **Engine running**.
-2. In Terminal run the single-line Docker command in **Docker** below.
-3. In the plugin enter `http://localhost:8191`; use `http://host.docker.internal:8191` if Jellyfin is a Docker container. Leave the executable path empty; **Save → Test → Scan**.
-
-### Docker
+**Docker (any OS, recommended):**
 
 ```bash
 docker run -d --name flaresolverr --restart unless-stopped -p 8191:8191 -e LOG_LEVEL=info ghcr.io/flaresolverr/flaresolverr:latest
 ```
 
-Check: `docker ps --filter name=flaresolverr` (expect `Up` and `8191->8191/tcp`) and `curl http://localhost:8191/health` (PowerShell: `Invoke-RestMethod http://localhost:8191/health`). Logs: `docker logs --tail 100 flaresolverr`. Stop/start: `docker stop flaresolverr` / `docker start flaresolverr`.
+This single-line command works in PowerShell, cmd, Terminal and bash. Check it with `docker ps --filter name=flaresolverr` (expect `Up` and `8191->8191/tcp`) and `curl http://localhost:8191/health` (PowerShell: `Invoke-RestMethod http://localhost:8191/health`). Container logs: `docker logs --tail 100 flaresolverr`. To update: `docker pull ghcr.io/flaresolverr/flaresolverr:latest`, then `docker rm -f flaresolverr`, then rerun the command above.
 
-Update: `docker pull ghcr.io/flaresolverr/flaresolverr:latest`, `docker rm -f flaresolverr`, then rerun the command above. If port `8191` is busy, use `-p 8192:8191` and enter `http://host:8192` in the plugin. If Jellyfin and FlareSolverr share a user-defined Docker network, `http://flaresolverr:8191` also works.
+> [!TIP]
+> If Jellyfin itself runs in a container, `localhost` inside that container is not your host. Use the host's LAN IP (or `host.docker.internal` on Docker Desktop) as the plugin's **FlareSolverr URL**. If port `8191` is busy, publish `-p 8192:8191` and use `http://host:8192`.
 
-**Which URL from Jellyfin?**
+### Step 2 — Configure the plugin
 
-| Where Jellyfin runs | FlareSolverr URL |
+Open **Dashboard → Plugins → JavOrganizer → FlareSolverr**:
+
+| Field | What to enter |
 |---|---|
-| Same machine, not in a container | `http://localhost:8191` |
-| Docker Desktop container on the same PC/Mac | `http://host.docker.internal:8191` |
-| Another machine/NAS, or Linux container | `http://<Jellyfin-host-LAN-IP>:8191` |
+| **FlareSolverr URL** | `http://localhost:8191` or `http://localhost:8191/v1` — both are accepted and normalized to one `/v1`. Use the host LAN IP when FlareSolverr runs on another machine or in Docker; use `http://host.docker.internal:8191` when Jellyfin is a Docker Desktop container. Leave empty when using the plugin-managed local binary. |
+| **FlareSolverr Executable Path** | Full path to the binary file, not its folder: `C:\ProgramData\FlareSolverr\flaresolverr.exe` on Windows or `/opt/flaresolverr/flaresolverr` on Linux. Leave empty when using Docker or a remote instance. |
 
-### Connect & verify
+**Choose one mode:**
 
-1. In **Dashboard → Plugins → JavOrganizer → FlareSolverr**, fill **one mode only**: **FlareSolverr URL** for Docker/external (with or without `/v1`, both accepted) **or** **FlareSolverr Executable Path** for the local Windows/Linux binary. Never fill both.
-2. Click **Save**, then **Test FlareSolverr Connection** — green/healthy means ready.
-3. Click **Scan Library Now**. A successful solve logs `"JavLibrary": FlareSolverr fetched '…' and granted direct access` in **Dashboard → Logs**, and protected sources fill metadata.
+- **Managed local process** — set the executable path (leave the URL empty). The plugin starts its own child with Jellyfin, records its PID/start time/path, health-polls it in the background, and stops only that verified child on shutdown. On Windows the child is also bound to a kill-on-close Job Object. It never kills processes by name.
+- **External instance** — set only the URL (Docker, NAS or another host). The plugin health-probes it and logs whether it answered; it never starts or stops that instance.
 
-**Troubleshooting:**
+Click **Save**. The FlareSolverr panel shows a live health badge (green = healthy) and a **Test FlareSolverr Connection** button, which works in both modes. A `404`/`405` on `/health` only means that FlareSolverr build has no health route; the solver itself can still work.
 
-| Problem | Fix |
+### Step 3 — Verify
+
+Click **Test FlareSolverr Connection** and confirm the success message. Then click **Scan Library Now**; during a scan the Jellyfin log shows a line such as:
+
+```text
+"JavLibrary": FlareSolverr fetched '…' and granted direct access
+```
+
+Logs are in **Dashboard → Logs**, or on disk at `C:\ProgramData\Jellyfin\Server\log\` (Windows installer), `/var/log/jellyfin/` (Linux packages), `~/.local/share/jellyfin/log/` (macOS), or `<datadir>/log/` for custom installs.
+
+**Troubleshooting**
+
+| Symptom | Fix |
 |---|---|
-| Red badge / connection refused | Check `docker ps`, `docker logs --tail 100 flaresolverr`, and `curl http://localhost:8191/health`. If Jellyfin is in Docker, use `host.docker.internal` or the host LAN IP, not `localhost`. Managed binary: confirm the exact exe path exists and Chrome/Chromium is installed. |
-| Port 8191 in use | Stop the old container/process, or use `-p 8192:8191` and `http://host:8192`. Find it with `Get-NetTCPConnection -LocalPort 8191` (Windows), `sudo ss -lptn 'sport = :8191'` (Linux), `lsof -nP -iTCP:8191 -sTCP:LISTEN` (macOS). |
-| Managed binary exits immediately | Enter the executable file path, not its folder. On Linux check `ls -l /opt/flaresolverr/flaresolverr`, `chmod +x`, `chown jellyfin:jellyfin`, and Chrome availability; run it once manually to read the error. |
-| `/health` returns 404/405 | Older FlareSolverr build without `/health`; the API may still work. Update the image/binary and restart. |
-| Sites still blocked / no metadata | Read the FlareSolverr logs; retry later and lower **Parallel scrapes** under **Speed & politeness**. After a crash or changing modes, restart Jellyfin (managed mode only stops its own verified child). |
+| Health badge red, `connection refused` | Wrong host/port, container not running, or Docker networking. Check `docker ps` and `docker logs --tail 100 flaresolverr`; from inside a Jellyfin container use the host LAN IP or `host.docker.internal`, not `localhost`. For the managed binary, confirm the exe path is a file and Chrome/Chromium is installed. |
+| Port 8191 already in use | Stop the old FlareSolverr container/process, or publish Docker on another port (`-p 8192:8191`) and enter `http://host:8192` in the plugin. Find it with `Get-NetTCPConnection -LocalPort 8191` (Windows), `sudo ss -lptn 'sport = :8191'` (Linux), `lsof -nP -iTCP:8191 -sTCP:LISTEN` (macOS). |
+| Managed process exits immediately | The path must point at the binary itself, not the folder. On Linux run `ls -l /opt/flaresolverr/flaresolverr`, check `chown jellyfin:jellyfin`, `chmod +x` and Chrome availability; run it once manually as the Jellyfin user to read the error. |
+| Health test returns 404 or 405 | Old FlareSolverr build without `/health`. The API can still work; update the image or binary and restart. |
+| Sites still blocked | The challenge could not be solved (IP reputation, rate limiting or missing Chrome). Check FlareSolverr's own log; retry later or lower **Parallel scrapes** under **Speed & politeness**. |
+| FlareSolverr missing after a crash or mode change | Restart Jellyfin. Managed mode reaps only its own verified stale child on the next start and never kills processes by name. Save settings, click **Test FlareSolverr Connection**, and restart after switching between external and managed mode. |
 
 Full lifecycle details: [docs/FLARESOLVERR.md](docs/FLARESOLVERR.md).
 
