@@ -15,7 +15,7 @@ dotnet run --project tests\SmokeTest -c Release -p:TargetFramework=net8.0
 
 The offline suite currently runs **1,100 checks**, deterministically on every run (the browser-profile validation covers all eight profiles in one fixed check); all must pass with exit code 0. Scraper golden fixtures are synthetic, sanitized HTML pages under `tests/SmokeTest/Fixtures/` copied next to the test binary; they pin the JavDB, JavLibrary and JavTrailers request paths, candidate walk, selectors and wrong-code rejection through the real scraper entrypoints, with a handler that refuses unmatched URLs so no real network is used. The built plugin for local deployment is `src/Jellyfin.Plugin.JavOrganizer/bin/Release/net8.0/Jellyfin.Plugin.JavOrganizer.dll` plus its required dependency `HtmlAgilityPack.dll` and `.pdb` (use the `net6.0` output for Jellyfin 10.8); copy those files into Jellyfin's `plugins/JavOrganizer/` folder and restart Jellyfin. Do not copy the whole output folder over another plugin's files unless you know the dependency layout.
 
-`scripts/build.ps1` (Windows) and `scripts/build.sh` (Linux/macOS) produce publish folders under `dist/` for the two build configurations and nine per-Jellyfin-line **1.5.7** release zips (`.meta`, `.md5`, `.sha256`). The scripts read the version from the project file (`<Version>1.5.7</Version>` → `1.5.7.0`), so version bumps have one source of truth. The 1.5.7 assets are published on the `CodeW-Otis/JavOrganizer` `1.5.7` GitHub release and referenced by `manifest.json`.
+`scripts/build.ps1` (Windows) and `scripts/build.sh` (Linux/macOS) produce publish folders under `dist/` for the two build configurations and nine per-Jellyfin-line **v1.5.7.0** release zips (`.meta`, local `.md5`/`.sha256` sidecars; release assets ship zip + `.zip.sha256`). The scripts read the version from the project file (`<Version>1.5.7</Version>` → `1.5.7.0`), so version bumps have one source of truth. The 1.5.7 assets are published on the `CodeW-Otis/JavOrganizer` `v1.5.7` GitHub release and referenced by `manifest.json`.
 
 ## 🗂️ Project layout
 
@@ -80,8 +80,8 @@ The build scripts produce two platform-neutral build configurations: `net6.0` fo
 1. Bump `<Version>` in `src/Jellyfin.Plugin.JavOrganizer/Jellyfin.Plugin.JavOrganizer.csproj` (currently `1.5.7`; build/test scripts derive `1.5.7.0` from it).
 2. Run both builds (`10.8` and `10.9` with `-warnaserror`) and `dotnet run --project tests/SmokeTest -c Release -p:TargetFramework=net8.0`.
 3. Build release zips: `./scripts/build.ps1` (Windows) or `bash scripts/build.sh` (macOS/Linux); output goes to `dist/`.
-4. Upload every `dist/JavOrganizer-*-1.5.7.0.zip` plus its `.md5` / `.sha256` sidecars to the matching GitHub release (`CodeW-Otis/JavOrganizer`, tag `1.5.7` for this release).
-5. Confirm every newest-version `sourceUrl` in `manifest.json` uses repository `CodeW-Otis/JavOrganizer` and tag `1.5.7`, verify each MD5 matches its uploaded zip, and commit the manifest.
+4. Upload every `dist/JavOrganizer-*-v1.5.7.0.zip` plus its `.zip.sha256` sidecar to the matching GitHub release (`CodeW-Otis/JavOrganizer`, tag `v1.5.7` for this release). Keep `.md5` locally for the manifest checksum.
+5. Confirm every newest-version `sourceUrl` in `manifest.json` uses repository `CodeW-Otis/JavOrganizer` and tag `v1.5.7`, verify each MD5 matches its uploaded zip, and commit the manifest.
 6. Deploy the built DLL + `HtmlAgilityPack.dll` (+ optional PDB) to a test Jellyfin, verify plugin Active, settings, scan and collections, then publish the release notes/tag.
 
 The `dist/` directory and generated zips are gitignored; do not commit binaries. Local `manifest.json` checksums correspond to the locally built 1.5.7 zips.

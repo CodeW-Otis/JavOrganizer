@@ -1380,7 +1380,7 @@ if (manifestPath is not null)
             // The advertised file name must contain the version it claims,
             // otherwise the manifest points at a build that does not exist.
             var version = newest.GetProperty("version").GetString() ?? string.Empty;
-            Check(sourceUrl.Contains(version, StringComparison.OrdinalIgnoreCase),
+            Check(sourceUrl.Contains($"v{version}", StringComparison.OrdinalIgnoreCase),
                 $"sourceUrl names version {version}");
 
             // Versions must be ordered newest-first, which is what Jellyfin

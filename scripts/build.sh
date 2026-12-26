@@ -106,7 +106,7 @@ build_target() {
         cp -R "$out/." "$stage/"
         write_meta "$stage/Jellyfin.Plugin.JavOrganizer.dll.meta" "$abi"
 
-        local zip="$dist/$plugin_name-$slug-$plugin_version.zip"
+        local zip="$dist/$plugin_name-$slug-v$plugin_version.zip"
         rm -f "$zip"
         (cd "$stage" && zip -q -r "$zip" .)
         rm -rf "$stage"

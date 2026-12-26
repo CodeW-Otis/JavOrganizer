@@ -9,7 +9,7 @@
 This quick guide covers setting up JavOrganizer in Jellyfin. For full details, check out the [main README](../README.md).
 
 > [!NOTE]
-> **Release notice.** This repository ships **JavOrganizer 1.5.7**, built on upstream JavOrganizer 1.5.6 plus reliability and security fixes. The repository `manifest.json` and the `1.5.7` GitHub release publish the 1.5.7 assets; older `v1.5.6` and earlier releases remain historical.
+> **Release notice.** This repository ships **JavOrganizer 1.5.7**, built on upstream JavOrganizer 1.5.6 plus reliability and security fixes. The repository `manifest.json` and the `v1.5.7` GitHub release publish the 1.5.7 assets; older `v1.5.6` and earlier releases remain historical.
 
 > [!NOTE]
 > **Prerequisites**
@@ -38,7 +38,7 @@ Use `-p:JellyfinVersion=10.8` when your server is Jellyfin 10.8 (builds `net6.0`
    - **Linux:** `/var/lib/jellyfin/plugins/JavOrganizer/`
 3. Start Jellyfin and verify in **Dashboard → Plugins** that **JavOrganizer 1.5.7** is listed and active.
 
-`scripts/build.ps1` / `scripts/build.sh` produce publish folders and nine per-Jellyfin-line **1.5.7** zip bundles under `dist/` (with `.md5` / `.sha256` checksums). The 1.5.7 assets are published on the repository's `1.5.7` GitHub release and referenced by `manifest.json`.
+`scripts/build.ps1` / `scripts/build.sh` produce publish folders and nine per-Jellyfin-line **v1.5.7.0** zip bundles under `dist/` (release assets: zip + `.zip.sha256`; local `.md5`/`.sha256` sidecars). The 1.5.7 assets are published on the repository's `v1.5.7` GitHub release and referenced by `manifest.json`.
 
 ### Option B — Install from the Jellyfin catalog (this repository manifest → 1.5.7)
 

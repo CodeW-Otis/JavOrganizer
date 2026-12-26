@@ -11,73 +11,73 @@
         "version": "1.5.7",
         "changelog": "JavOrganizer 1.5.7 — local fork release on upstream 1.5.6. Reliability, security and UX release: URL-scoped FlareSolverr solves and verified owned-child lifecycle; flat owned collections with Series/Tag retirement and conservative adoption; bounded thin/language/cast retries and corrected negative caching; atomic cache writes, per-code locks and index hygiene; SSRF-guarded image downloads with bounded response buffers; identity-safe performer photos; capture hardening (404/410 confirmed misses, MissAV code verification, AvDanYu spaced names, merged performer profile links); and verified 1.5.7 release builds.",
         "targetAbi": "12.4.0.0",
-        "sourceUrl": "https://github.com/CodeW-Otis/JavOrganizer/releases/download/1.5.7/JavOrganizer-124-1.5.7.0.zip",
-        "checksum": "d87079ae1dd9237d0d960df3384f9009",
-        "timestamp": "2026-12-26T09:39:16Z"
+        "sourceUrl": "https://github.com/CodeW-Otis/JavOrganizer/releases/download/v1.5.7/JavOrganizer-124-v1.5.7.0.zip",
+        "checksum": "474e568bc96be4fe470127da18da8c00",
+        "timestamp": "2026-12-26T10:17:25Z"
       },
       {
         "version": "1.5.7",
         "changelog": "JavOrganizer 1.5.7 — local fork release on upstream 1.5.6. Reliability, security and UX release: URL-scoped FlareSolverr solves and verified owned-child lifecycle; flat owned collections with Series/Tag retirement and conservative adoption; bounded thin/language/cast retries and corrected negative caching; atomic cache writes, per-code locks and index hygiene; SSRF-guarded image downloads with bounded response buffers; identity-safe performer photos; capture hardening (404/410 confirmed misses, MissAV code verification, AvDanYu spaced names, merged performer profile links); and verified 1.5.7 release builds.",
         "targetAbi": "12.3.0.0",
-        "sourceUrl": "https://github.com/CodeW-Otis/JavOrganizer/releases/download/1.5.7/JavOrganizer-123-1.5.7.0.zip",
-        "checksum": "af4af6708b57df83e61b4c99af479349",
-        "timestamp": "2026-12-26T09:39:16Z"
+        "sourceUrl": "https://github.com/CodeW-Otis/JavOrganizer/releases/download/v1.5.7/JavOrganizer-123-v1.5.7.0.zip",
+        "checksum": "f5203989267f87ead3d7f4b8caf1fa1f",
+        "timestamp": "2026-12-26T10:17:25Z"
       },
       {
         "version": "1.5.7",
         "changelog": "JavOrganizer 1.5.7 — local fork release on upstream 1.5.6. Reliability, security and UX release: URL-scoped FlareSolverr solves and verified owned-child lifecycle; flat owned collections with Series/Tag retirement and conservative adoption; bounded thin/language/cast retries and corrected negative caching; atomic cache writes, per-code locks and index hygiene; SSRF-guarded image downloads with bounded response buffers; identity-safe performer photos; capture hardening (404/410 confirmed misses, MissAV code verification, AvDanYu spaced names, merged performer profile links); and verified 1.5.7 release builds.",
         "targetAbi": "12.2.0.0",
-        "sourceUrl": "https://github.com/CodeW-Otis/JavOrganizer/releases/download/1.5.7/JavOrganizer-122-1.5.7.0.zip",
-        "checksum": "b106380aff2c9c419c52274ef4853c0a",
-        "timestamp": "2026-12-26T09:39:16Z"
+        "sourceUrl": "https://github.com/CodeW-Otis/JavOrganizer/releases/download/v1.5.7/JavOrganizer-122-v1.5.7.0.zip",
+        "checksum": "3c6de6d74245ef019682fca8588f7722",
+        "timestamp": "2026-12-26T10:17:25Z"
       },
       {
         "version": "1.5.7",
         "changelog": "JavOrganizer 1.5.7 — local fork release on upstream 1.5.6. Reliability, security and UX release: URL-scoped FlareSolverr solves and verified owned-child lifecycle; flat owned collections with Series/Tag retirement and conservative adoption; bounded thin/language/cast retries and corrected negative caching; atomic cache writes, per-code locks and index hygiene; SSRF-guarded image downloads with bounded response buffers; identity-safe performer photos; capture hardening (404/410 confirmed misses, MissAV code verification, AvDanYu spaced names, merged performer profile links); and verified 1.5.7 release builds.",
         "targetAbi": "12.1.0.0",
-        "sourceUrl": "https://github.com/CodeW-Otis/JavOrganizer/releases/download/1.5.7/JavOrganizer-121-1.5.7.0.zip",
-        "checksum": "56d894483365f005db60f39e40ec9ffb",
-        "timestamp": "2026-12-26T09:39:16Z"
+        "sourceUrl": "https://github.com/CodeW-Otis/JavOrganizer/releases/download/v1.5.7/JavOrganizer-121-v1.5.7.0.zip",
+        "checksum": "ea54b52ddf1382557046148774c88878",
+        "timestamp": "2026-12-26T10:17:25Z"
       },
       {
         "version": "1.5.7",
         "changelog": "JavOrganizer 1.5.7 — local fork release on upstream 1.5.6. Reliability, security and UX release: URL-scoped FlareSolverr solves and verified owned-child lifecycle; flat owned collections with Series/Tag retirement and conservative adoption; bounded thin/language/cast retries and corrected negative caching; atomic cache writes, per-code locks and index hygiene; SSRF-guarded image downloads with bounded response buffers; identity-safe performer photos; capture hardening (404/410 confirmed misses, MissAV code verification, AvDanYu spaced names, merged performer profile links); and verified 1.5.7 release builds.",
         "targetAbi": "12.0.0.0",
-        "sourceUrl": "https://github.com/CodeW-Otis/JavOrganizer/releases/download/1.5.7/JavOrganizer-120-1.5.7.0.zip",
-        "checksum": "4462b0d5adad41aa3e1fa97594af3cbc",
-        "timestamp": "2026-12-26T09:39:16Z"
+        "sourceUrl": "https://github.com/CodeW-Otis/JavOrganizer/releases/download/v1.5.7/JavOrganizer-120-v1.5.7.0.zip",
+        "checksum": "094b4faa6459b28efcbe7f7ccc23f3c4",
+        "timestamp": "2026-12-26T10:17:25Z"
       },
       {
         "version": "1.5.7",
         "changelog": "JavOrganizer 1.5.7 — local fork release on upstream 1.5.6. Reliability, security and UX release: URL-scoped FlareSolverr solves and verified owned-child lifecycle; flat owned collections with Series/Tag retirement and conservative adoption; bounded thin/language/cast retries and corrected negative caching; atomic cache writes, per-code locks and index hygiene; SSRF-guarded image downloads with bounded response buffers; identity-safe performer photos; capture hardening (404/410 confirmed misses, MissAV code verification, AvDanYu spaced names, merged performer profile links); and verified 1.5.7 release builds.",
         "targetAbi": "10.11.11.0",
-        "sourceUrl": "https://github.com/CodeW-Otis/JavOrganizer/releases/download/1.5.7/JavOrganizer-1011-1.5.7.0.zip",
-        "checksum": "e786dbd71d1e4482dbd1c07ee3fd34c3",
-        "timestamp": "2026-12-26T09:39:16Z"
+        "sourceUrl": "https://github.com/CodeW-Otis/JavOrganizer/releases/download/v1.5.7/JavOrganizer-1011-v1.5.7.0.zip",
+        "checksum": "67d980201c4b5bc8cc5f44f1cafbbee6",
+        "timestamp": "2026-12-26T10:17:25Z"
       },
       {
         "version": "1.5.7",
         "changelog": "JavOrganizer 1.5.7 — local fork release on upstream 1.5.6. Reliability, security and UX release: URL-scoped FlareSolverr solves and verified owned-child lifecycle; flat owned collections with Series/Tag retirement and conservative adoption; bounded thin/language/cast retries and corrected negative caching; atomic cache writes, per-code locks and index hygiene; SSRF-guarded image downloads with bounded response buffers; identity-safe performer photos; capture hardening (404/410 confirmed misses, MissAV code verification, AvDanYu spaced names, merged performer profile links); and verified 1.5.7 release builds.",
         "targetAbi": "10.10.7.0",
-        "sourceUrl": "https://github.com/CodeW-Otis/JavOrganizer/releases/download/1.5.7/JavOrganizer-1010-1.5.7.0.zip",
-        "checksum": "f05e1ab860735ae79286a10512eaea2e",
-        "timestamp": "2026-12-26T09:39:16Z"
+        "sourceUrl": "https://github.com/CodeW-Otis/JavOrganizer/releases/download/v1.5.7/JavOrganizer-1010-v1.5.7.0.zip",
+        "checksum": "4a2f8a385eff9e2a10d50cbd1c59faf4",
+        "timestamp": "2026-12-26T10:17:25Z"
       },
       {
         "version": "1.5.7",
         "changelog": "JavOrganizer 1.5.7 — local fork release on upstream 1.5.6. Reliability, security and UX release: URL-scoped FlareSolverr solves and verified owned-child lifecycle; flat owned collections with Series/Tag retirement and conservative adoption; bounded thin/language/cast retries and corrected negative caching; atomic cache writes, per-code locks and index hygiene; SSRF-guarded image downloads with bounded response buffers; identity-safe performer photos; capture hardening (404/410 confirmed misses, MissAV code verification, AvDanYu spaced names, merged performer profile links); and verified 1.5.7 release builds.",
         "targetAbi": "10.9.11.0",
-        "sourceUrl": "https://github.com/CodeW-Otis/JavOrganizer/releases/download/1.5.7/JavOrganizer-109-1.5.7.0.zip",
-        "checksum": "ee73c7455a354100225506c332d22343",
-        "timestamp": "2026-12-26T09:39:16Z"
+        "sourceUrl": "https://github.com/CodeW-Otis/JavOrganizer/releases/download/v1.5.7/JavOrganizer-109-v1.5.7.0.zip",
+        "checksum": "7856f91e98abc0a37bc40a9b530f70e6",
+        "timestamp": "2026-12-26T10:17:25Z"
       },
       {
         "version": "1.5.7",
         "changelog": "JavOrganizer 1.5.7 — local fork release on upstream 1.5.6. Reliability, security and UX release: URL-scoped FlareSolverr solves and verified owned-child lifecycle; flat owned collections with Series/Tag retirement and conservative adoption; bounded thin/language/cast retries and corrected negative caching; atomic cache writes, per-code locks and index hygiene; SSRF-guarded image downloads with bounded response buffers; identity-safe performer photos; capture hardening (404/410 confirmed misses, MissAV code verification, AvDanYu spaced names, merged performer profile links); and verified 1.5.7 release builds.",
         "targetAbi": "10.8.13.0",
-        "sourceUrl": "https://github.com/CodeW-Otis/JavOrganizer/releases/download/1.5.7/JavOrganizer-108-1.5.7.0.zip",
-        "checksum": "e021d71cff81dd75ae0395e30ae9cd4c",
-        "timestamp": "2026-12-26T09:39:16Z"
+        "sourceUrl": "https://github.com/CodeW-Otis/JavOrganizer/releases/download/v1.5.7/JavOrganizer-108-v1.5.7.0.zip",
+        "checksum": "73eec0903888c79c8712f281b5f18d18",
+        "timestamp": "2026-12-26T10:17:25Z"
       },
       {
         "version": "1.5.6",

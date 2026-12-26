@@ -39,7 +39,7 @@ This release is a local fork built on upstream JavOrganizer 1.5.6 and versioned 
 4. **Stricter photo matching:** ambiguous or star-ID-conflicted names may lose a previously shown photo and fall back to an own-title cover. This is intentional identity safety.
 5. **Person-owned images:** Person image paths are repaired to the Person's own folder on the next people rebuild; existing person photos remain available until a person is removed. A portrait is stored twice (collection folder + Person folder) while the collection exists.
 6. **Retry budgets:** old negative markers suppress retries until their TTL ends unless cleared by a deep scan; spent thin/language/cast budgets are reset by a deep scan or cache TTL expiry.
-7. **Release status:** assembly/package version is **1.5.7** (1.5.7.0). `manifest.json` describes the release with MD5 checksums for nine zip assets published on the `CodeW-Otis/JavOrganizer` `1.5.7` GitHub release; `dist/` holds the same locally built zips and sidecars. FlareSolverr is a mandatory companion for a complete setup.
+7. **Release status:** assembly/package version is **1.5.7** (1.5.7.0). `manifest.json` describes the release with MD5 checksums for nine `v1.5.7.0` zip assets (each with a `.zip.sha256` asset) published on the `CodeW-Otis/JavOrganizer` `v1.5.7` GitHub release; `dist/` holds the same locally built zips and sidecars. FlareSolverr is a mandatory companion for a complete setup.
 
 ### Upstream release history (archived entries below)
 

@@ -130,7 +130,7 @@ foreach ($v in $targets) {
         } | ConvertTo-Json -Compress
         Set-Content -Path (Join-Path $stage 'Jellyfin.Plugin.JavOrganizer.dll.meta') -Value $lineMeta
 
-    $zip = Join-Path $dist "$pluginName-$($line.slug)-$pluginVersion.zip"
+    $zip = Join-Path $dist "$pluginName-$($line.slug)-v$pluginVersion.zip"
         if (Test-Path $zip) { Remove-Item $zip -Force }
         Compress-Archive -Path (Join-Path $stage '*') -DestinationPath $zip
         Remove-Item $stage -Recurse -Force

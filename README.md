@@ -26,7 +26,7 @@
 > [!IMPORTANT]
 > **JavOrganizer 1.5.7 release.** This repository now ships **1.5.7**, built on JavOrganizer **1.5.6** with reliability, security and UX improvements. Historic `v1.5.6` and earlier upstream releases remain available for reference.
 >
-> The 1.5.7 release assets are published on this repository's **1.5.7** GitHub release and described by [manifest.json](manifest.json). Build from source with `scripts/build.ps1` or `scripts/build.sh` if you prefer — see [Quick start](#quick-start) and [Development](docs/DEVELOPMENT.md).
+> The 1.5.7 release assets are published on this repository's **v1.5.7** GitHub release and described by [manifest.json](manifest.json). Build from source with `scripts/build.ps1` or `scripts/build.sh` if you prefer — see [Quick start](#quick-start) and [Development](docs/DEVELOPMENT.md).
 
 <a id="quick-start"></a>
 
@@ -51,7 +51,7 @@ In Jellyfin: **Dashboard → Plugins → Repositories → ➕**, paste the URL, 
 | 10.8.x | `-p:JellyfinVersion=10.8` | `net6.0` | Compile-verified |
 | 10.9+ including 12.x | `-p:JellyfinVersion=10.9` | `net8.0` | Compile-verified; live-verified on Jellyfin **12.4.0** (Windows) |
 
-`scripts/build.ps1` and `scripts/build.sh` publish both lines plus nine per-Jellyfin-line `1.5.7` zip bundles (`.md5` / `.sha256` checksums included) under `dist/`. The 1.5.7 assets are published on the repository's `1.5.7` GitHub release and `manifest.json` source URLs point at them. Concrete build/deploy commands are in the collapsible section below; release steps are in [Release checklist](docs/DEVELOPMENT.md#release-checklist) and platform notes in [Development](docs/DEVELOPMENT.md).
+`scripts/build.ps1` and `scripts/build.sh` publish both lines plus nine per-Jellyfin-line `v1.5.7.0` zip bundles under `dist/` (zip + `.zip.sha256` release assets; local `.md5` / `.sha256` sidecars). The 1.5.7 assets are published on the repository's `v1.5.7` GitHub release and `manifest.json` source URLs point at them. Concrete build/deploy commands are in the collapsible section below; release steps are in [Release checklist](docs/DEVELOPMENT.md#release-checklist) and platform notes in [Development](docs/DEVELOPMENT.md).
 
 <details>
 <summary><strong>Other ways to install &amp; supported Jellyfin builds</strong></summary>
@@ -359,7 +359,7 @@ The detailed 1.5.7 changelog, upgrade notes and archived upstream history live i
 - **Images & performers:** SSRF guard, async person-owned image copies, `.source` portrait rotation markers, provenance-aware namesake-safe photos.
 - **Hygiene:** `Random.Shared` jitter, cooperative stale-language scraper retirement, one-time `JavApiCompat` warnings + exception unwrapping, Jellyfin 12.4 batch user data with exact fallback, stale index repair, progress observer hardening, deterministic 1,100-check suite with golden fixtures and age-guarded stale-temp cleanup.
 
-**Upgrade notes in brief:** legacy collection images refresh once after upgrade; mandatory outbound proxies block plugin image downloads (`UseProxy=false`); owned legacy Series/Tag collections are retired while unmarked older Tag collections are kept with a warning; stricter namesake photo matching may replace some photos with covers; legacy retry/negative markers keep their existing TTL until deep-scanned or expired; release zips are published on the `1.5.7` GitHub release and mirrored under `dist/` after a local build.
+**Upgrade notes in brief:** legacy collection images refresh once after upgrade; mandatory outbound proxies block plugin image downloads (`UseProxy=false`); owned legacy Series/Tag collections are retired while unmarked older Tag collections are kept with a warning; stricter namesake photo matching may replace some photos with covers; legacy retry/negative markers keep their existing TTL until deep-scanned or expired; release zips are published on the `v1.5.7` GitHub release and mirrored under `dist/` after a local build.
 
 ---
 
